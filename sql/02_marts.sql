@@ -1,66 +1,46 @@
--- Dimension and fact marts
-
-CREATE OR REPLACE TABLE dim_account AS
-SELECT
-  account_id,
-  org_type,
-  region,
-  account_type,
-  annual_contract_value,
-  tenure_months
-FROM stg_accounts;
-
-CREATE OR REPLACE TABLE fact_ticket AS
-SELECT
-  ticket_id,
-  account_id,
-  CAST(opened_at AS TIMESTAMP) AS opened_at,
-  channel,
-  queue,
-  priority,
-  subject,
-  first_response_min,
-  CAST(resolved_at AS TIMESTAMP) AS resolved_at,
-  COALESCE(is_resolved, resolved_at IS NOT NULL) AS is_resolved,
-  resolution_hours,
-  CAST(reopened AS BOOLEAN) AS reopened,
-  TRY_CAST(csat AS DOUBLE) AS csat,
-  COALESCE(quality_flag, false) AS quality_flag
-FROM stg_tickets
-WHERE COALESCE(quality_flag, false) = false;
+-- Fact and mart tables
+-- NPS = % promoters (9-10) minus % detractors (0-6), on a -100 to +100 scale.
+-- Satisfied = 4 or 5 on a 5-point scale; dissatisfied = 1 or 2.
 
 CREATE OR REPLACE TABLE fact_survey_response AS
 SELECT
   responseid AS response_id,
   account_id,
+  CAST(recordeddate AS TIMESTAMP) AS recorded_at,
   org_type,
+  role,
+  lab_size,
   region,
-  channel_used,
-  products_services AS service_used,
+  tenure,
+  products_services,
   TRY_CAST(nps AS DOUBLE) AS nps,
   nps_group,
   TRY_CAST(csat AS DOUBLE) AS csat,
-  TRY_CAST(ces AS DOUBLE) AS ces,
+  TRY_CAST(buy_again AS DOUBLE) AS buy_again,
+  considering_others,
+  TRY_CAST(sat_product AS DOUBLE) AS sat_product,
+  TRY_CAST(sat_expertise AS DOUBLE) AS sat_expertise,
+  TRY_CAST(sat_speed AS DOUBLE) AS sat_speed,
+  TRY_CAST(sat_communication AS DOUBLE) AS sat_communication,
+  TRY_CAST(sat_ordering AS DOUBLE) AS sat_ordering,
+  TRY_CAST(sat_pricing AS DOUBLE) AS sat_pricing,
+  TRY_CAST(sat_website AS DOUBLE) AS sat_website,
+  TRY_CAST(sat_service AS DOUBLE) AS sat_service,
+  channel_used,
+  interaction_topic,
   resolved_label,
-  comment,
+  TRY_CAST(ces AS DOUBLE) AS ces,
+  web_task_done,
+  web_blockers,
+  TRY_CAST(web_sat AS DOUBLE) AS web_sat,
+  followup_ok,
   COALESCE(exclude_from_metrics, false) AS exclude_from_metrics,
-  TRY_CAST(raked_weight AS DOUBLE) AS raked_weight,
-  CAST(recordeddate AS TIMESTAMP) AS recorded_at
+  quality_reasons
 FROM stg_survey;
-
-CREATE OR REPLACE TABLE fact_order AS
-SELECT
-  order_id,
-  account_id,
-  CAST(order_date AS DATE) AS order_date,
-  product_category,
-  amount_cad,
-  days_late
-FROM stg_orders;
 
 CREATE OR REPLACE TABLE fact_text_code AS
 SELECT
-  source_id,
+  source_id AS response_id,
   source_type,
   text,
   theme,
@@ -72,105 +52,106 @@ SELECT
   needs_review
 FROM stg_text_codes;
 
--- Account-grain operational rollup (aggregate first, then join — no row multiplication)
-CREATE OR REPLACE TABLE mart_account_ops AS
-WITH ticket_agg AS (
-  SELECT
-    account_id,
-    COUNT(*) AS ticket_volume,
-    AVG(CASE WHEN csat IS NOT NULL AND csat <= 2 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS low_csat_rate,
-    MEDIAN(first_response_min) AS median_first_response_min
-  FROM fact_ticket
-  GROUP BY account_id
-),
-order_agg AS (
-  SELECT
-    account_id,
-    COALESCE(SUM(amount_cad), 0) AS order_value_cad,
-    COUNT(*) AS order_count
-  FROM fact_order
-  GROUP BY account_id
-)
-SELECT
-  a.account_id,
-  a.org_type,
-  a.region,
-  a.account_type,
-  a.annual_contract_value,
-  a.tenure_months,
-  COALESCE(t.ticket_volume, 0) AS ticket_volume,
-  t.low_csat_rate,
-  t.median_first_response_min,
-  COALESCE(o.order_value_cad, 0) AS order_value_cad,
-  COALESCE(o.order_count, 0) AS order_count
-FROM dim_account a
-LEFT JOIN ticket_agg t ON a.account_id = t.account_id
-LEFT JOIN order_agg o ON a.account_id = o.account_id;
+CREATE OR REPLACE VIEW survey_valid AS
+SELECT * FROM fact_survey_response WHERE exclude_from_metrics = false;
 
 CREATE OR REPLACE TABLE mart_cx_kpis AS
-WITH ticket_kpis AS (
-  SELECT
-    'tickets' AS source,
-    COUNT(*) AS n,
-    AVG(CASE WHEN csat IS NOT NULL AND csat >= 4 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS csat_pct,
-    AVG(csat) AS avg_csat,
-    AVG(CASE WHEN csat IS NOT NULL AND csat <= 2 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS low_csat_rate,
-    AVG(CASE WHEN is_resolved THEN 1.0 ELSE 0.0 END) AS resolution_rate,
-    MEDIAN(first_response_min) AS median_first_response_min,
-    AVG(CASE WHEN reopened AND is_resolved THEN 1.0 WHEN is_resolved THEN 0.0 END) AS reopen_rate,
-    AVG(CASE WHEN csat IS NOT NULL THEN 1.0 ELSE 0.0 END) AS rating_rate,
-    NULL::DOUBLE AS nps,
-    NULL::DOUBLE AS ces
-  FROM fact_ticket
-),
-survey_valid AS (
-  SELECT * FROM fact_survey_response WHERE exclude_from_metrics = false
-),
-survey_kpis AS (
-  SELECT
-    'survey' AS source,
-    COUNT(*) AS n,
-    AVG(CASE WHEN csat >= 4 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS csat_pct,
-    AVG(csat) AS avg_csat,
-    AVG(CASE WHEN csat <= 2 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS low_csat_rate,
-    NULL::DOUBLE AS resolution_rate,
-    NULL::DOUBLE AS median_first_response_min,
-    NULL::DOUBLE AS reopen_rate,
-    NULL::DOUBLE AS rating_rate,
-    (AVG(CASE WHEN nps >= 9 THEN 1.0 ELSE 0.0 END) - AVG(CASE WHEN nps <= 6 THEN 1.0 ELSE 0.0 END)) * 100 AS nps,
-    AVG(ces) AS ces
-  FROM survey_valid
-)
-SELECT * FROM ticket_kpis
-UNION ALL
-SELECT * FROM survey_kpis;
-
-CREATE OR REPLACE TABLE mart_ticket_drivers AS
 SELECT
-  channel,
-  priority,
-  CASE
-    WHEN first_response_min < 60 THEN '<1h'
-    WHEN first_response_min < 240 THEN '1-4h'
-    WHEN first_response_min < 1440 THEN '4-24h'
-    ELSE '24h+'
-  END AS response_time_band,
-  COUNT(*) AS n_tickets,
-  COUNT(csat) AS n_rated,
-  AVG(CASE WHEN csat IS NOT NULL AND csat <= 2 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS low_csat_rate,
-  AVG(csat) AS avg_csat
-FROM fact_ticket
-GROUP BY 1,2,3;
-
-CREATE OR REPLACE TABLE mart_survey_by_segment AS
-SELECT
-  org_type,
-  channel_used,
   COUNT(*) AS n,
-  AVG(csat) AS avg_csat,
+  (AVG(CASE WHEN nps >= 9 THEN 1.0 ELSE 0.0 END) - AVG(CASE WHEN nps <= 6 THEN 1.0 ELSE 0.0 END)) * 100 AS nps,
+  AVG(CASE WHEN nps >= 9 THEN 1.0 ELSE 0.0 END) AS promoter_share,
+  AVG(CASE WHEN nps BETWEEN 7 AND 8 THEN 1.0 ELSE 0.0 END) AS passive_share,
+  AVG(CASE WHEN nps <= 6 THEN 1.0 ELSE 0.0 END) AS detractor_share,
   AVG(CASE WHEN csat >= 4 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS csat_pct,
+  AVG(CASE WHEN csat <= 2 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS dissatisfied_pct,
+  AVG(csat) AS avg_csat,
+  AVG(CASE WHEN buy_again >= 4 THEN 1.0 WHEN buy_again IS NOT NULL THEN 0.0 END) AS likely_to_rebuy_pct,
+  AVG(CASE WHEN considering_others IN ('Definitely yes', 'Probably yes') THEN 1.0
+           WHEN considering_others IS NOT NULL THEN 0.0 END) AS considering_others_pct,
+  AVG(CASE WHEN resolved_label = 'Yes' THEN 1.0 WHEN resolved_label IS NOT NULL THEN 0.0 END) AS resolved_pct,
+  AVG(CASE WHEN ces >= 4 THEN 1.0 WHEN ces IS NOT NULL THEN 0.0 END) AS easy_pct,
+  AVG(ces) AS avg_ces
+FROM survey_valid;
+
+-- One row per (response, area) for the satisfaction grid.
+CREATE OR REPLACE TABLE mart_area_satisfaction AS
+WITH long AS (
+  UNPIVOT survey_valid
+  ON sat_product, sat_expertise, sat_speed, sat_communication,
+     sat_ordering, sat_pricing, sat_website, sat_service
+  INTO NAME area_key VALUE score
+)
+SELECT
+  area_key,
+  CASE area_key
+    WHEN 'sat_product' THEN 'Product quality and reliability'
+    WHEN 'sat_expertise' THEN 'Technical support expertise'
+    WHEN 'sat_speed' THEN 'Speed of response'
+    WHEN 'sat_communication' THEN 'Communication and updates'
+    WHEN 'sat_ordering' THEN 'Ordering and delivery'
+    WHEN 'sat_pricing' THEN 'Pricing and value'
+    WHEN 'sat_website' THEN 'Website and documentation'
+    WHEN 'sat_service' THEN 'Service and repair'
+  END AS area,
+  COUNT(score) AS n,
+  AVG(CASE WHEN score >= 4 THEN 1.0 ELSE 0.0 END) AS satisfied_pct,
+  AVG(CASE WHEN score = 3 THEN 1.0 ELSE 0.0 END) AS neutral_pct,
+  AVG(CASE WHEN score <= 2 THEN 1.0 ELSE 0.0 END) AS dissatisfied_pct,
+  AVG(score) AS avg_score
+FROM long
+WHERE score IS NOT NULL
+GROUP BY area_key;
+
+CREATE OR REPLACE TABLE mart_nps_by_resolution AS
+SELECT
+  resolved_label,
+  COUNT(*) AS n,
   (AVG(CASE WHEN nps >= 9 THEN 1.0 ELSE 0.0 END) - AVG(CASE WHEN nps <= 6 THEN 1.0 ELSE 0.0 END)) * 100 AS nps,
   AVG(ces) AS avg_ces
-FROM fact_survey_response
-WHERE exclude_from_metrics = false
-GROUP BY 1,2;
+FROM survey_valid
+WHERE resolved_label IS NOT NULL
+GROUP BY resolved_label;
+
+CREATE OR REPLACE TABLE mart_survey_by_segment AS
+WITH seg AS (
+  SELECT 'org_type' AS dimension, org_type AS level, nps, csat, ces FROM survey_valid
+  UNION ALL SELECT 'region', region, nps, csat, ces FROM survey_valid
+  UNION ALL SELECT 'role', role, nps, csat, ces FROM survey_valid
+  UNION ALL SELECT 'tenure', tenure, nps, csat, ces FROM survey_valid
+  UNION ALL SELECT 'channel_used', channel_used, nps, csat, ces FROM survey_valid
+)
+SELECT
+  dimension,
+  level,
+  COUNT(*) AS n,
+  (AVG(CASE WHEN nps >= 9 THEN 1.0 ELSE 0.0 END) - AVG(CASE WHEN nps <= 6 THEN 1.0 ELSE 0.0 END)) * 100 AS nps,
+  AVG(CASE WHEN csat >= 4 THEN 1.0 WHEN csat IS NOT NULL THEN 0.0 END) AS csat_pct,
+  AVG(ces) AS avg_ces
+FROM seg
+WHERE level IS NOT NULL
+GROUP BY 1, 2;
+
+-- Website blockers: multi-select answers are comma-separated in the export.
+CREATE OR REPLACE TABLE mart_web_blockers AS
+WITH answered AS (
+  SELECT response_id, web_blockers FROM survey_valid WHERE web_blockers IS NOT NULL
+),
+items AS (
+  SELECT response_id, TRIM(UNNEST(STRING_SPLIT(web_blockers, ','))) AS blocker FROM answered
+)
+SELECT
+  blocker,
+  COUNT(DISTINCT response_id) AS n,
+  COUNT(DISTINCT response_id) * 1.0 / (SELECT COUNT(*) FROM answered) AS share_of_answering
+FROM items
+GROUP BY blocker;
+
+-- Comment themes by question, using the model coder and valid responses only.
+CREATE OR REPLACE TABLE mart_comment_themes AS
+SELECT
+  c.source_type,
+  c.theme,
+  COUNT(*) AS n
+FROM fact_text_code c
+JOIN survey_valid s USING (response_id)
+GROUP BY 1, 2;

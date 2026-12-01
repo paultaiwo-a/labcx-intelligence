@@ -1,4 +1,4 @@
-"""Evaluate LLM codes against a golden set and compare to the keyword baseline."""
+"""Evaluate the comment coder against human labels and against the keyword baseline."""
 
 from __future__ import annotations
 
@@ -33,99 +33,86 @@ def agreement_table(y_true: pd.Series, y_pred: pd.Series, labels: list[str]) -> 
     return {"kappa": kappa, "per_theme": per_theme, "n": int(mask.sum())}
 
 
-def main() -> None:
-    golden_path = GOLDEN / "golden_set.csv"
-    if not golden_path.exists():
-        raise SystemExit(f"Missing golden set: {golden_path}. Run src.build_golden_set first.")
+def _fmt_kappa(value: float | None) -> str:
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return "n/a"
+    return f"{value:.3f}"
 
-    golden = pd.read_csv(golden_path)
+
+def main() -> None:
     llm = pd.read_csv(PROCESSED / "llm_codes.csv")
     baseline = pd.read_csv(PROCESSED / "text_codes_baseline.csv")
+    key = ["source_id", "source_type"]
 
-    merged = golden.merge(
-        llm[["source_id", "source_type", "theme", "sentiment"]].rename(
-            columns={"theme": "llm_theme", "sentiment": "llm_sentiment"}
-        ),
-        on=["source_id", "source_type"],
-        how="left",
-    ).merge(
-        baseline[["source_id", "source_type", "theme"]].rename(columns={"theme": "baseline_theme"}),
-        on=["source_id", "source_type"],
-        how="left",
-    )
+    # 1. Coder vs coder: does the model agree with the plain keyword baseline?
+    both = llm.merge(baseline[key + ["theme"]].rename(columns={"theme": "baseline_theme"}), on=key)
+    labels = sorted(set(both["theme"]) | set(both["baseline_theme"]))
+    coder_eval = agreement_table(both["baseline_theme"], both["theme"], labels)
 
-    labels = sorted(set(merged["human_theme"].dropna()) | set(merged["llm_theme"].dropna()))
-    theme_eval = agreement_table(merged["human_theme"], merged["llm_theme"], labels)
-    sent_labels = sorted(set(merged["human_sentiment"].dropna()) | set(merged["llm_sentiment"].dropna()))
-    sent_eval = agreement_table(merged["human_sentiment"], merged["llm_sentiment"], sent_labels)
-
-    # Baseline vs LLM theme counts
     compare = (
         pd.concat(
-            [
-                baseline["theme"].value_counts().rename("baseline_n"),
-                llm["theme"].value_counts().rename("llm_n"),
-            ],
+            [baseline["theme"].value_counts().rename("baseline_n"), llm["theme"].value_counts().rename("llm_n")],
             axis=1,
         )
         .fillna(0)
         .astype(int)
+        .rename_axis("theme")
         .reset_index()
-        .rename(columns={"index": "theme"})
     )
     compare["abs_diff"] = (compare["llm_n"] - compare["baseline_n"]).abs()
     compare = compare.sort_values("abs_diff", ascending=False)
 
-    # Fairness-ish split by text length
-    merged["text_len_band"] = pd.cut(
-        merged["text"].astype(str).str.len(),
-        bins=[0, 40, 80, 10_000],
-        labels=["short", "medium", "long"],
-    )
-    fairness_rows = []
-    for band, grp in merged.groupby("text_len_band", observed=False):
-        valid = grp.dropna(subset=["human_theme", "llm_theme"])
-        if len(valid) < 5 or valid["human_theme"].nunique() < 2 or valid["llm_theme"].nunique() < 2:
-            continue
-        k = float(cohen_kappa_score(valid["human_theme"], valid["llm_theme"]))
-        fairness_rows.append({"text_len_band": band, "n": len(valid), "theme_kappa": k})
-
-    def _fmt_kappa(value: float | None) -> str:
-        if value is None or (isinstance(value, float) and np.isnan(value)):
-            return "n/a"
-        return f"{value:.3f}"
+    # 2. Model vs human golden set (only once a person has labelled it).
+    golden_path = GOLDEN / "golden_set.csv"
+    golden = pd.read_csv(golden_path) if golden_path.exists() else pd.DataFrame(columns=key + ["human_theme"])
+    labelled = golden.dropna(subset=["human_theme"])
+    human_kappa, human_n, sent_kappa = None, 0, None
+    if len(labelled) >= 20:
+        merged = labelled.merge(
+            llm[key + ["theme", "sentiment"]].rename(columns={"theme": "llm_theme", "sentiment": "llm_sentiment"}),
+            on=key,
+            how="left",
+        )
+        theme_labels = sorted(set(merged["human_theme"].dropna()) | set(merged["llm_theme"].dropna()))
+        human_eval = agreement_table(merged["human_theme"], merged["llm_theme"], theme_labels)
+        human_kappa, human_n = human_eval["kappa"], human_eval["n"]
+        human_eval["per_theme"].to_csv(PROCESSED / "eval_theme_metrics.csv", index=False)
+        if "human_sentiment" in merged:
+            sl = sorted(set(merged["human_sentiment"].dropna()) | set(merged["llm_sentiment"].dropna()))
+            sent_kappa = agreement_table(merged["human_sentiment"], merged["llm_sentiment"], sl)["kappa"]
+        merged.to_csv(PROCESSED / "eval_golden_merged.csv", index=False)
 
     summary = {
-        "theme_kappa": theme_eval["kappa"],
-        "theme_n": theme_eval["n"],
-        "sentiment_kappa": sent_eval["kappa"],
-        "sentiment_n": sent_eval["n"],
+        "coder_vs_baseline_kappa": coder_eval["kappa"],
+        "coder_vs_baseline_n": coder_eval["n"],
+        "human_theme_kappa": human_kappa,
+        "human_sentiment_kappa": sent_kappa,
+        "human_labelled_n": human_n,
+        "golden_set_n": len(golden),
         "kappa_bar": 0.70,
-        "theme_kappa_met_bar": bool(
-            theme_eval["kappa"] is not None
-            and not (isinstance(theme_eval["kappa"], float) and np.isnan(theme_eval["kappa"]))
-            and theme_eval["kappa"] >= 0.70
-        ),
+        "human_kappa_met_bar": bool(human_kappa is not None and human_kappa >= 0.70),
     }
-    summary_df = pd.DataFrame([summary])
-    summary_df.to_csv(PROCESSED / "eval_summary.csv", index=False)
-    theme_eval["per_theme"].to_csv(PROCESSED / "eval_theme_metrics.csv", index=False)
+    pd.DataFrame([summary]).to_csv(PROCESSED / "eval_summary.csv", index=False)
     compare.to_csv(PROCESSED / "eval_baseline_vs_llm_theme_counts.csv", index=False)
-    pd.DataFrame(fairness_rows).to_csv(PROCESSED / "eval_fairness_by_length.csv", index=False)
-    merged.to_csv(PROCESSED / "eval_golden_merged.csv", index=False)
 
+    status = (
+        f"**{_fmt_kappa(human_kappa)}** on n={human_n} (bar 0.70: {'MET' if summary['human_kappa_met_bar'] else 'NOT MET'})"
+        if human_n
+        else f"pending: label `data/golden/golden_set.csv` ({len(golden)} comments) to compute"
+    )
     lines = [
         "# Evaluation report",
         "",
-        f"- Theme kappa: **{_fmt_kappa(summary['theme_kappa'])}** on n={summary['theme_n']} (bar 0.70: {'MET' if summary['theme_kappa_met_bar'] else 'NOT MET'})",
-        f"- Sentiment kappa: **{_fmt_kappa(summary['sentiment_kappa'])}** on n={summary['sentiment_n']}",
+        f"- Model vs human labels: {status}",
+        f"- Model vs keyword baseline: kappa {_fmt_kappa(coder_eval['kappa'])} on n={coder_eval['n']} "
+        "(consistency check only, not accuracy)",
         "",
-        "## Largest baseline vs LLM theme count gaps",
-        compare.head(10).to_string(index=False),
+        "## Baseline vs model theme counts",
+        compare.to_string(index=False),
         "",
     ]
     (PROCESSED / "eval_report.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Theme kappa={_fmt_kappa(summary['theme_kappa'])}; wrote eval tables")
+    print(f"Coder vs baseline kappa={_fmt_kappa(coder_eval['kappa'])}; human kappa: {_fmt_kappa(human_kappa)}")
 
 
 if __name__ == "__main__":

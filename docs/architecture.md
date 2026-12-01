@@ -3,46 +3,58 @@
 One command runs the pipeline end to end: `python -m src.build`.
 
 ```text
-Qualtrics CSV          tickets / CRM / ERP
-data/raw/qualtrics/    (generated, fixed seed)
-        |                       |
-        v                       v
-   ingest_qualtrics / ingest_tickets
+Qualtrics CSV export (choice text)
+data/raw/qualtrics/labcx_qualtrics_export.csv
         |
-   quality_flags → bias_check
+   ingest_qualtrics      tidy table, one row per response
         |
-   baseline_rules + code_comments_llm
+   quality_flags         partial, speeder, attention check, straight-lining
+   bias_check            completed vs dropped-out responses
         |
-   build_golden_set → evaluate
+   baseline_rules        keyword coder (no AI)
+   code_comments_llm     model coder (offline by default, optional live API)
         |
-   run_sql (DuckDB staging → marts → audit)
+   build_golden_set      sample for human labelling
+   evaluate              model vs human, model vs baseline
         |
-   models (drivers, risk, segments)
+   run_sql               DuckDB staging -> marts -> audit checks
         |
-   insights → results/figures + results/exports
+   models                key driver analysis
+        |
+   insights              results/figures + results/exports
 ```
 
 ### Repo layout
 
 ```text
-src/         build, insights, viz, evaluate, models, ingest, coding
-sql/         staging, marts, audit checks
+src/         pipeline steps (see table below)
+sql/         DuckDB staging, marts, audit checks
 docs/        architecture, how to run, data dictionary, codebook
+prompts/     model coding prompt
 results/     figures (in git); exports (local)
-data/        raw Qualtrics; synthetic CRM/ERP; golden set; processed (local)
-site/        intercept pop-up demo
+data/        raw Qualtrics export; golden set; processed (local)
+site/        website intercept pop-up demo
 ```
 
 ### What each step does
 
 | Step | Module | Output |
 | --- | --- | --- |
-| Generate | `generate_synthetic.py` | accounts, orders, tickets |
-| Ingest | `ingest_*.py` | tidy survey + tickets |
-| Quality | `quality_flags.py` | flags; no deletes |
-| Bias | `bias_check.py` | rating rates; survey vs CRM mix |
-| Code | `baseline_rules.py`, `code_comments_llm.py` | themes + run log |
-| Audit | `build_golden_set.py`, `evaluate.py` | kappa / F1 |
-| SQL | `run_sql.py` + `sql/` | marts + audit tables |
-| Models | `models.py` | drivers, risk, segments |
-| Insights | `insights.py` | charts + CSV exports |
+| Ingest | `ingest_qualtrics.py` | `survey_responses.csv`, question dictionary |
+| Quality | `quality_flags.py` | flags and `exclude_from_metrics`; no rows deleted |
+| Bias | `bias_check.py` | completed vs dropped-out comparison |
+| Code | `baseline_rules.py`, `code_comments_llm.py` | themes, sentiment, run log |
+| Audit | `build_golden_set.py`, `evaluate.py` | golden set, kappa, theme count gaps |
+| SQL | `run_sql.py` + `sql/` | facts, marts, audit tables |
+| Model | `models.py` | key drivers of the recommend score |
+| Charts | `insights.py`, `viz.py` | README figures and CSV exports |
+
+### Quality rules
+
+| Flag | Rule | Excluded from KPIs |
+| --- | --- | --- |
+| partial | Not finished or progress under 100% | Yes |
+| speeder | Under a third of the median completion time (min 15s) | Yes |
+| failed_attention_check | Did not pick "Satisfied" on the Q12 check item | Yes |
+| straight_line_grid | Same answer for every Q12 area (6+ rated) | No, flagged only |
+| repeated_text | Same text in two or more comment boxes | No, flagged only |

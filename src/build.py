@@ -1,48 +1,42 @@
-"""One-command rebuild: generate → ingest → quality → code → SQL → models → insights."""
+"""One-command rebuild: ingest → quality → code text → SQL marts → drivers → charts."""
 
 from __future__ import annotations
 
 
-def build() -> None:
+def build() -> int:
     from src.baseline_rules import main as baseline
     from src.bias_check import main as bias
     from src.build_golden_set import main as golden
     from src.code_comments_llm import main as code_llm
     from src.evaluate import main as evaluate
-    from src.generate_synthetic import main as generate
     from src.ingest_qualtrics import main as ingest_survey
-    from src.ingest_tickets import main as ingest_tickets
     from src.insights import run_insights
     from src.models import main as models
     from src.quality_flags import main as quality
     from src.run_sql import main as run_sql
 
-    print("1/8 generate synthetic CRM / ERP / tickets")
-    generate()
-
-    print("2/8 ingest Qualtrics + tickets")
+    print("1/7 ingest Qualtrics export")
     ingest_survey()
-    ingest_tickets()
 
-    print("3/8 quality flags + bias check")
+    print("2/7 quality flags + non-response check")
     quality()
     bias()
 
-    print("4/8 code text (baseline + LLM)")
+    print("3/7 code open text (baseline + model)")
     baseline()
     code_llm()
 
-    print("5/8 golden set + evaluate")
+    print("4/7 golden set + evaluate")
     golden()
     evaluate()
 
-    print("6/8 DuckDB marts")
+    print("5/7 DuckDB marts")
     run_sql()
 
-    print("7/8 models")
+    print("6/7 key driver model")
     models()
 
-    print("8/8 insights")
+    print("7/7 charts")
     run_insights()
     print("done")
     return 0

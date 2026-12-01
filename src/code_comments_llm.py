@@ -12,14 +12,14 @@ from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
 
-from src.baseline_rules import RULES, sentiment_heuristic
+from src.baseline_rules import RULES, TEXT_SOURCES, sentiment_heuristic
 from src.paths import PROCESSED, PROMPTS, ROOT
 
 load_dotenv(ROOT / ".env")
 
 
 def prompt_sha() -> str:
-    text = (PROMPTS / "code_comment_v1.txt").read_text(encoding="utf-8")
+    text = (PROMPTS / "code_comment_v2.txt").read_text(encoding="utf-8")
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -83,7 +83,7 @@ def live_llm_code(text: str) -> dict | None:
         return None
 
     client = OpenAI(api_key=api_key)
-    template = (PROMPTS / "code_comment_v1.txt").read_text(encoding="utf-8")
+    template = (PROMPTS / "code_comment_v2.txt").read_text(encoding="utf-8")
     prompt = template.replace("{{TEXT}}", text)
     model = os.getenv("LLM_MODEL", "gpt-4o-mini")
     resp = client.chat.completions.create(
@@ -112,7 +112,7 @@ def code_texts(df: pd.DataFrame, text_col: str, id_col: str, source_type: str, r
     logs = []
     psha = prompt_sha()
     for _, row in df.iterrows():
-        text = str(row[text_col] or "").strip()
+        text = "" if pd.isna(row[text_col]) else str(row[text_col]).strip()
         if not text:
             continue
         live = live_llm_code(text)
@@ -156,22 +156,16 @@ def code_texts(df: pd.DataFrame, text_col: str, id_col: str, source_type: str, r
 
 def main() -> None:
     run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ")
-    tickets = pd.read_csv(PROCESSED / "tickets_qc.csv")
-    # Sample for coding volume similar to the project design.
-    ticket_sample = tickets.sample(n=min(500, len(tickets)), random_state=42)
+    survey = pd.read_csv(PROCESSED / "survey_responses_qc.csv")
 
-    survey = pd.read_csv(PROCESSED / "survey_responses_weighted.csv").copy()
-    survey["text_for_coding"] = survey["comment"].fillna("").astype(str)
-    empty = survey["text_for_coding"].str.strip() == ""
-    survey.loc[empty, "text_for_coding"] = survey.loc[empty, "improve_comment"].fillna("").astype(str)
+    code_parts, log_parts = [], []
+    for source_type, col in TEXT_SOURCES.items():
+        codes, logs = code_texts(survey, col, "responseid", source_type, run_id)
+        code_parts.append(codes)
+        log_parts.append(logs)
+    codes = pd.concat(code_parts, ignore_index=True)
+    logs = pd.concat(log_parts, ignore_index=True)
 
-    t_codes, t_logs = code_texts(ticket_sample, "subject", "ticket_id", "ticket", run_id)
-    s_codes, s_logs = code_texts(survey, "text_for_coding", "responseid", "survey", run_id)
-
-    codes = pd.concat([t_codes, s_codes], ignore_index=True)
-    logs = pd.concat([t_logs, s_logs], ignore_index=True)
-
-    # Prefer LLM codes as the primary coded table used by SQL marts.
     codes.to_csv(PROCESSED / "text_codes.csv", index=False)
     codes.to_csv(PROCESSED / "llm_codes.csv", index=False)
     logs.to_csv(PROCESSED / "llm_run_log.csv", index=False)

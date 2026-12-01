@@ -9,102 +9,101 @@ import pandas as pd
 from src.paths import PROCESSED
 
 THEMES = [
-    "Response time",
-    "Communication",
-    "Technical expertise",
-    "Product or software defect",
-    "Account, access and billing",
-    "Website and information",
+    "Product quality and reliability",
+    "Software and firmware",
+    "Technical support expertise",
+    "Speed of response",
+    "Communication and updates",
     "Ordering and delivery",
+    "Pricing and value",
+    "Website and documentation",
+    "Service and repair",
     "Other",
 ]
 
+# Order matters for the baseline coder: the first theme with a hit wins.
 RULES: list[tuple[str, list[str]]] = [
     (
-        "Response time",
+        "Service and repair",
+        [r"\bengineer\b", r"wrong part", r"\bvisit\b", r"\brepair", r"calibration", r"service case"],
+    ),
+    (
+        "Speed of response",
         [
+            r"\bslower\b",
+            r"far too long",
+            r"get back to me",
+            r"over a week",
+            r"same day",
+            r"quick response",
+            r"response times?",
+            r"nobody responded",
             r"\bwait",
-            r"\bslow",
-            r"\bdelay",
-            r"\bdays?\b",
-            r"\bhours?\b",
-            r"\bsla\b",
-            r"follow-?up",
-            r"no update",
+            r"\bchase",
         ],
     ),
     (
-        "Communication",
+        "Technical support expertise",
         [
-            r"\bunclear\b",
-            r"\btone\b",
-            r"\bdismiss",
-            r"callback",
-            r"conflicting",
-            r"no follow",
-            r"status update",
+            r"escalate twice",
+            r"understood the instrument",
+            r"\bscript\b",
+            r"couldn't answer",
+            r"method question",
+            r"suggested fix",
+            r"application scientist",
+            r"integration issue",
+            r"knew our method",
         ],
     ),
     (
-        "Technical expertise",
+        "Software and firmware",
+        [r"firmware", r"\bsoftware\b", r"\bcrash", r"\bbug\b"],
+    ),
+    (
+        "Product quality and reliability",
         [
-            r"escalat",
-            r"wrong answer",
-            r"did not fix",
-            r"unfamiliar",
-            r"troubleshoot",
-            r"knowledge",
-            r"expertise",
+            r"cracked",
+            r"retention times?",
+            r"detector",
+            r"\bbatch\b",
+            r"consumables, batch",
+            r"\breliable\b",
+            r"data quality",
+            r"\bdefect",
         ],
     ),
     (
-        "Product or software defect",
-        [
-            r"\bbug\b",
-            r"\bcrash",
-            r"error code",
-            r"firmware",
-            r"broken feature",
-            r"defect",
-            r"glitch",
-        ],
+        "Pricing and value",
+        [r"\bprices?\b", r"\bpricing\b", r"expensive", r"\bvalue\b", r"\bcost"],
     ),
     (
-        "Account, access and billing",
-        [
-            r"password",
-            r"login",
-            r"permission",
-            r"invoice",
-            r"billing",
-            r"refund",
-            r"charg",
-        ],
+        "Website and documentation",
+        [r"website", r"\bsite\b", r"product pages?", r"documentation", r"application notes", r"\bsearch\b", r"certificate of analysis"],
     ),
     (
-        "Website and information",
+        "Communication and updates",
         [
-            r"website",
-            r"documentation",
-            r"\bdocs?\b",
-            r"navigation",
-            r"\bsearch\b",
-            r"catalog",
-            r"spec sheet",
-            r"user accessible",
+            r"never told",
+            r"\bvague\b",
+            r"different answers",
+            r"\bupdates?\b",
+            r"keeps me informed",
+            r"followed up",
+            r"\bstatus\b",
         ],
     ),
     (
         "Ordering and delivery",
         [
+            r"\bship",
             r"backorder",
-            r"shipment",
-            r"deliver",
+            r"\bdeliver",
+            r"arrived",
             r"\bquote\b",
-            r"checkout",
-            r"\bstock\b",
-            r"\border\b",
-            r"reordering",
+            r"catalog number",
+            r"reorder",
+            r"\borders?\b",
         ],
     ),
 ]
@@ -129,10 +128,31 @@ def score_theme(text: str) -> tuple[str, str, bool]:
     return theme, evidence, False
 
 
+NEGATIVE_CUES = [
+    "not ", "n't", "never", "nobody", "no ", "slow", "wait", "late", "too long", "too expensive",
+    "wrong", "broke", "crash", "cracked", "fail", "damaged", "vague", "inconsistent", "hard to",
+    "discontinued", "escalate", "chase", "went up", "different answers", "needs to improve", "please fix",
+]
+POSITIVE_CUES = [
+    "great", "good", "thank", "excellent", "helpful", "love", "reliable", "consistent", "easy",
+    "useful", "happy", "quick", "clear", "arrive on time", "really knew", "solved", "same day", "informed",
+    "keep it up",
+]
+# Stock openers that carry no opinion about the issue that follows.
+_OPENERS = ("overall great.", "happy customer.", "honestly,", "main issue:", "to be honest,")
+
+
 def sentiment_heuristic(text: str) -> str:
-    t = text.lower()
-    neg = sum(w in t for w in ["not", "slow", "bad", "wrong", "broken", "cannot", "unclear", "dissatisf"])
-    pos = sum(w in t for w in ["great", "good", "thank", "excellent", "helpful", "fast", "love"])
+    t = text.lower().strip()
+    for opener in _OPENERS:
+        if t.startswith(opener):
+            t = t[len(opener):].strip()
+    # "Generally good, but X": the part after "but" is what the comment is about.
+    if " but " in t:
+        t = t.split(" but ", 1)[1]
+    t = t.replace("otherwise it's fine", "").replace("inconsistent", "inconsistent ")
+    neg = sum(cue in t for cue in NEGATIVE_CUES)
+    pos = sum(cue in t for cue in POSITIVE_CUES if not (cue == "consistent" and "inconsistent" in t))
     if neg > pos:
         return "negative"
     if pos > neg:
@@ -143,7 +163,7 @@ def sentiment_heuristic(text: str) -> str:
 def code_frame(df: pd.DataFrame, text_col: str, id_col: str, source_type: str) -> pd.DataFrame:
     rows = []
     for _, row in df.iterrows():
-        text = str(row[text_col] or "").strip()
+        text = "" if pd.isna(row[text_col]) else str(row[text_col]).strip()
         if not text:
             continue
         theme, evidence, ambiguous = score_theme(text)
@@ -164,19 +184,18 @@ def code_frame(df: pd.DataFrame, text_col: str, id_col: str, source_type: str) -
     return pd.DataFrame(rows)
 
 
+# Open-text questions that get coded, keyed by the source_type used downstream.
+TEXT_SOURCES = {
+    "improve": "improve_comment",  # Q20 What's the main thing we could do better?
+    "nine_ten": "nine_ten_comment",  # Q21 What would make it a 9 or 10?
+    "value": "value_comment",  # Q22 What do you value most about us?
+}
+
+
 def main() -> None:
-    tickets = pd.read_csv(PROCESSED / "tickets_qc.csv")
-    survey = pd.read_csv(PROCESSED / "survey_responses_weighted.csv")
-
-    ticket_codes = code_frame(tickets, "subject", "ticket_id", "ticket")
-    # Prefer primary survey comment; fall back to improve comment.
-    survey = survey.copy()
-    survey["text_for_coding"] = survey["comment"].fillna("").astype(str)
-    empty = survey["text_for_coding"].str.strip() == ""
-    survey.loc[empty, "text_for_coding"] = survey.loc[empty, "improve_comment"].fillna("").astype(str)
-    survey_codes = code_frame(survey, "text_for_coding", "responseid", "survey")
-
-    out = pd.concat([ticket_codes, survey_codes], ignore_index=True)
+    survey = pd.read_csv(PROCESSED / "survey_responses_qc.csv")
+    parts = [code_frame(survey, col, "responseid", src) for src, col in TEXT_SOURCES.items()]
+    out = pd.concat(parts, ignore_index=True)
     path = PROCESSED / "text_codes_baseline.csv"
     out.to_csv(path, index=False)
     print(f"Wrote {len(out)} baseline codes -> {path}")

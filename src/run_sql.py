@@ -31,18 +31,16 @@ def main() -> None:
         run_sql_file(con, path)
 
     exports = [
-        "dim_account",
-        "fact_ticket",
         "fact_survey_response",
-        "fact_order",
         "fact_text_code",
-        "mart_account_ops",
         "mart_cx_kpis",
-        "mart_ticket_drivers",
+        "mart_area_satisfaction",
+        "mart_nps_by_resolution",
         "mart_survey_by_segment",
+        "mart_web_blockers",
+        "mart_comment_themes",
         "mart_ai_audit",
         "audit_survey_reconcile",
-        "audit_join_rowcounts",
         "audit_value_ranges",
     ]
     for table in exports:

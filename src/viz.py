@@ -16,7 +16,7 @@ LIGHT = "#D9DEE4"
 TEXT = "#333333"
 SEQ_CMAP = "Blues"
 
-SOURCE_NOTE = "Source: Qualtrics survey export, simulated support tickets and CRM (Vireo Lab Supply demo)"
+SOURCE_NOTE = "Source: Vireo Lab Supply customer survey (Qualtrics), valid responses only"
 
 
 def apply_style() -> None:

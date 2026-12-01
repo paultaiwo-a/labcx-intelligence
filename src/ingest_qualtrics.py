@@ -1,4 +1,4 @@
-"""Ingest Qualtrics 3-header CSV into a tidy survey response table."""
+"""Ingest the Qualtrics 3-header CSV export (choice text) into a tidy response table."""
 
 from __future__ import annotations
 
@@ -29,7 +29,36 @@ CES_MAP = {
     "Extremely easy": 5,
 }
 
-SAT_DIM_MAP = CSAT_MAP
+LIKELY_MAP = {
+    "Extremely unlikely": 1,
+    "Somewhat unlikely": 2,
+    "Neither likely nor unlikely": 3,
+    "Somewhat likely": 4,
+    "Extremely likely": 5,
+}
+
+# Q12 grid: "How satisfied are you with each of the following?"
+AREA_COLUMNS = {
+    "q12_1": "Product quality and reliability",
+    "q12_2": "Technical support expertise",
+    "q12_3": "Speed of response",
+    "q12_4": "Communication and updates",
+    "q12_5": "Ordering and delivery",
+    "q12_6": "Pricing and value",
+    "q12_7": "Website and documentation",
+    "q12_8": "Service and repair",
+}
+AREA_SLUGS = {
+    "q12_1": "sat_product",
+    "q12_2": "sat_expertise",
+    "q12_3": "sat_speed",
+    "q12_4": "sat_communication",
+    "q12_5": "sat_ordering",
+    "q12_6": "sat_pricing",
+    "q12_7": "sat_website",
+    "q12_8": "sat_service",
+}
+ATTENTION_COLUMN = "q12_9"  # "For quality control, please select Satisfied"
 
 
 def _snake(name: str) -> str:
@@ -80,82 +109,86 @@ def _extract_import_id(value: str | float | None) -> str | None:
         return text
 
 
+def _text(df: pd.DataFrame, col: str) -> pd.Series:
+    if col not in df.columns:
+        return pd.Series(pd.NA, index=df.index, dtype="object")
+    return df[col].where(df[col].notna() & (df[col].astype(str).str.strip() != ""))
+
+
 def tidy_responses(df: pd.DataFrame) -> pd.DataFrame:
-    out = df.copy()
+    out = pd.DataFrame(index=df.index)
+    out["responseid"] = _text(df, "responseid")
+    if out["responseid"].isna().any():
+        # Some exports leave ResponseId blank; fall back to a stable row number.
+        fallback = pd.Series([f"row_{i + 1:05d}" for i in range(len(df))], index=df.index)
+        out["responseid"] = out["responseid"].fillna(fallback)
+    out["account_id"] = _text(df, "externalreference")
+    for col in ["startdate", "enddate", "recordeddate"]:
+        out[col] = _text(df, col)
+    out["duration_seconds"] = pd.to_numeric(_text(df, "duration_seconds"), errors="coerce")
+    out["progress"] = pd.to_numeric(_text(df, "progress"), errors="coerce")
+    out["finished"] = _text(df, "finished").astype(str).str.lower().isin(["true", "1", "yes"])
 
-    # Stable account key from response id when embedded data is absent.
-    out["account_id"] = out["responseid"].map(
-        lambda x: f"A{abs(hash(str(x))) % 400:04d}"
-    )
+    # Profile
+    out["org_type"] = _text(df, "q1")
+    out["role"] = _text(df, "q2")
+    out["lab_size"] = _text(df, "q3")
+    out["products_services"] = _text(df, "q4")
+    out["region"] = _text(df, "q5")
+    out["tenure"] = _text(df, "q6")
 
-    out["nps"] = pd.to_numeric(out.get("q8_1"), errors="coerce")
-    out["csat_label"] = out.get("q9")
-    out["csat"] = out["csat_label"].map(CSAT_MAP)
-    out["ces_label"] = out.get("q16")
-    out["ces"] = out["ces_label"].map(CES_MAP)
-    out["org_type"] = out.get("q1")
-    out["role"] = out.get("q2")
-    out["lab_size"] = out.get("q3")
-    out["products_services"] = out.get("q4")
-    out["region"] = out.get("q5")
-    out["tenure"] = out.get("q6")
-    out["channel_used"] = out.get("q13")
-    out["resolved_label"] = out.get("q15")
-    out["comment"] = out.get("q20").fillna("").astype(str).str.strip()
-    out["improve_comment"] = out.get("q21").fillna("").astype(str).str.strip()
-    out["went_well_comment"] = out.get("q22").fillna("").astype(str).str.strip()
-
-    out["duration_seconds"] = pd.to_numeric(out.get("duration_seconds"), errors="coerce")
-    out["progress"] = pd.to_numeric(out.get("progress"), errors="coerce")
-    out["finished"] = (
-        out.get("finished").astype(str).str.lower().isin(["true", "1", "yes"])
-    )
-
-    # NPS groups
+    # Relationship measures
+    out["nps"] = pd.to_numeric(_text(df, "q8_1"), errors="coerce")
     out["nps_group"] = pd.cut(
-        out["nps"],
-        bins=[-0.1, 6, 8, 10],
-        labels=["detractor", "passive", "promoter"],
+        out["nps"], bins=[-0.1, 6, 8, 10], labels=["detractor", "passive", "promoter"]
     )
+    out["csat_label"] = _text(df, "q9")
+    out["csat"] = out["csat_label"].map(CSAT_MAP)
+    out["buy_again_label"] = _text(df, "q10")
+    out["buy_again"] = out["buy_again_label"].map(LIKELY_MAP)
+    out["considering_others"] = _text(df, "q11")
 
-    keep = [
-        "responseid",
-        "account_id",
-        "startdate",
-        "enddate",
-        "recordeddate",
-        "status",
-        "distributionchannel",
-        "progress",
-        "duration_seconds",
-        "finished",
-        "org_type",
-        "role",
-        "lab_size",
-        "products_services",
-        "region",
-        "tenure",
-        "channel_used",
-        "resolved_label",
-        "nps",
-        "nps_group",
-        "csat",
-        "csat_label",
-        "ces",
-        "ces_label",
-        "comment",
-        "improve_comment",
-        "went_well_comment",
-    ]
-    missing = [c for c in keep if c not in out.columns]
-    for c in missing:
-        out[c] = pd.NA
-    return out[keep]
+    # Satisfaction by area (1-5; "Not applicable" -> missing)
+    for col, slug in AREA_SLUGS.items():
+        out[slug] = _text(df, col).map(CSAT_MAP)
+    out["attention_check"] = _text(df, ATTENTION_COLUMN)
+
+    # Most recent interaction
+    out["channel_used"] = _text(df, "q13")
+    out["interaction_topic"] = _text(df, "q14")
+    out["resolved_label"] = _text(df, "q15")
+    out["ces_label"] = _text(df, "q16")
+    out["ces"] = out["ces_label"].map(CES_MAP)
+
+    # Website
+    out["web_task_done"] = _text(df, "q17")
+    out["web_blockers"] = _text(df, "q18")
+    out["web_sat_label"] = _text(df, "q19")
+    out["web_sat"] = out["web_sat_label"].map(CSAT_MAP)
+
+    # Open text
+    out["improve_comment"] = _text(df, "q20").fillna("").astype(str).str.strip()
+    out["nine_ten_comment"] = _text(df, "q21").fillna("").astype(str).str.strip()
+    out["value_comment"] = _text(df, "q22").fillna("").astype(str).str.strip()
+    out["followup_ok"] = _text(df, "q23")
+    return out.reset_index(drop=True)
+
+
+def check_labels(tidy: pd.DataFrame) -> None:
+    """Fail loudly if the export holds numeric codes instead of choice text."""
+    unmapped = tidy["csat_label"].notna() & tidy["csat"].isna()
+    if unmapped.mean() > 0.5:
+        sample = tidy.loc[unmapped, "csat_label"].head(3).tolist()
+        raise ValueError(
+            "Overall satisfaction (Q9) did not match the expected answer text "
+            f"(saw {sample}). Re-export from Qualtrics with 'Use choice text'."
+        )
 
 
 def main() -> None:
     responses, dictionary = load_qualtrics_export()
     tidy = tidy_responses(responses)
+    check_labels(tidy)
 
     out_responses = PROCESSED / "survey_responses.csv"
     out_dict = PROCESSED / "survey_question_dictionary.csv"

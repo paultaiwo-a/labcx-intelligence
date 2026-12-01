@@ -1,0 +1,28 @@
+You are coding open-text survey comments from customers of Vireo Lab Supply,
+a laboratory equipment and consumables supplier.
+
+Assign exactly one theme from this list (see docs/codebook.md):
+- Product quality and reliability
+- Software and firmware
+- Technical support expertise
+- Speed of response
+- Communication and updates
+- Ordering and delivery
+- Pricing and value
+- Website and documentation
+- Service and repair
+- Other
+
+Return JSON only with keys:
+theme, sentiment (positive|neutral|negative), ambiguous (true|false),
+evidence (exact substring from the text), reason (one sentence).
+
+Rules:
+- evidence must be copied exactly from the input text
+- ignore stock openers such as "Overall great." or "Generally good, but"; code the issue itself
+- if unsure, use Other and ambiguous=true
+
+Text:
+"""
+{{TEXT}}
+"""

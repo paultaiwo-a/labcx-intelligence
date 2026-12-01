@@ -11,17 +11,23 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+#### Data
+
+Put the Qualtrics export at `data/raw/qualtrics/labcx_qualtrics_export.csv`.
+
+Export from Qualtrics with **Data & Analysis > Export & Import > Export data > CSV**, and choose **Use choice text**. The pipeline stops with a clear error if the file holds numeric codes instead of answer text.
+
 #### Run
 
 ```bash
 python -m src.build
 ```
 
-Rebuilds synthetic CRM/ERP/tickets (fixed seed), ingests the Qualtrics export already in `data/raw/qualtrics/`, codes text, builds DuckDB marts, fits models, and writes charts.
+Ingests the export, flags quality issues, codes open text, builds DuckDB marts, runs the key driver analysis, and writes charts.
 
-#### Optional live LLM coding
+#### Optional live model coding
 
-Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and `USE_LIVE_LLM=true`. Default run uses a deterministic offline coder so the repo works without a key.
+Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and `USE_LIVE_LLM=true`. The default run uses a deterministic offline coder so the repo works without a key.
 
 #### Outputs
 
@@ -29,8 +35,8 @@ Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and `USE_LIVE_LLM=true`. De
 | --- | --- |
 | `data/processed/` | Tidy tables, codes, DuckDB file (local) |
 | `results/figures/` | README charts |
-| `results/exports/` | KPI / driver / risk CSVs |
-| `data/golden/golden_set.csv` | Audit sample |
+| `results/exports/` | KPI, area, driver and theme CSVs |
+| `data/golden/golden_set.csv` | Sample for human labelling |
 
 #### Tests
 

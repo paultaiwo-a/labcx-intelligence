@@ -1,41 +1,41 @@
 ### Data dictionary
 
-Main analyst tables (DuckDB / CSV exports under `data/processed/` after build).
+Main analyst tables (DuckDB / CSV under `data/processed/` after build).
 
-#### `fact_survey_response`
+#### `fact_survey_response` (one row per response)
 
-| Column | Notes |
-| --- | --- |
-| response_id | Qualtrics ResponseId |
-| account_id | Join key to CRM |
-| org_type, region, channel_used | Segments |
-| nps, csat, ces | Scored measures |
-| exclude_from_metrics | QC exclusion flag |
-| raked_weight | Simple mix weight vs CRM |
-| comment | Open text |
-
-#### `fact_ticket`
-
-| Column | Notes |
-| --- | --- |
-| ticket_id, account_id | Keys |
-| channel, queue, priority | Ops dims |
-| first_response_min | Minutes to first reply |
-| csat | 1–5 or missing |
-| is_resolved, reopened | Ops outcomes |
-| subject | Open text for coding |
+| Column | Source | Notes |
+| --- | --- | --- |
+| response_id | ResponseId | Falls back to `row_00001`... if the export leaves it blank |
+| account_id | ExternalReference | Customer account; one account can answer more than once |
+| org_type, role, lab_size, region, tenure | Q1, Q2, Q3, Q5, Q6 | Profile |
+| products_services | Q4 | Multi-select, comma-separated |
+| nps | Q8_1 | 0-10 likelihood to recommend |
+| nps_group | Q8_1 | detractor (0-6), passive (7-8), promoter (9-10) |
+| csat | Q9 | Overall satisfaction, 1-5 |
+| buy_again | Q10 | Likelihood to buy again, 1-5 |
+| considering_others | Q11 | Considering other suppliers (text) |
+| sat_product ... sat_service | Q12_1 to Q12_8 | Satisfaction by area, 1-5; "Not applicable" is missing |
+| channel_used, interaction_topic | Q13, Q14 | Most recent interaction |
+| resolved_label | Q15 | Yes / Partly / Still in progress / No |
+| ces | Q16 | Ease, 1 (extremely difficult) to 5 (extremely easy) |
+| web_task_done, web_blockers, web_sat | Q17, Q18, Q19 | Website task, blockers (multi-select), satisfaction |
+| followup_ok | Q23 | Agreed to follow-up |
+| exclude_from_metrics | QC | True for partial, speeder, failed attention check |
+| quality_reasons | QC | All flags, pipe-separated |
 
 #### Other tables
 
 | Table | Grain |
 | --- | --- |
-| `dim_account` | One row per account |
-| `fact_order` | Orders |
-| `fact_text_code` | Coded text (theme, evidence, coder) |
-| `mart_cx_kpis` | Survey vs ticket headline KPIs |
-| `mart_ticket_drivers` | Low CSAT by channel / priority / response band |
-| `mart_low_csat_risk` | Scored open tickets |
-| `mart_ai_audit` | Theme counts by coder |
-| `audit_*` | Reconcile / range / join checks |
+| `fact_text_code` | One coded comment (response x question) |
+| `mart_cx_kpis` | One row of headline KPIs on valid responses |
+| `mart_area_satisfaction` | One row per service area |
+| `mart_nps_by_resolution` | One row per resolution answer |
+| `mart_survey_by_segment` | NPS / CSAT / CES by profile segment |
+| `mart_web_blockers` | One row per website blocker |
+| `mart_comment_themes` | Theme counts per question |
+| `mart_ai_audit` | Theme counts by coder with review rates |
+| `audit_*` | Reconcile and value-range checks |
 
-KPI formulas: see comments in `sql/02_marts.sql` and the codebook in `docs/codebook.md`.
+KPI formulas are commented in `sql/02_marts.sql`.
