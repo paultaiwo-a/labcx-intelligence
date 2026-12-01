@@ -2,18 +2,29 @@
 
 How results are explained, defended, and rebuilt **without AI**.
 
-```text
-Raw Qualtrics CSV (2,000 responses)
-        │
-        v
-python -m src.build          ← pandas only, no API
-  load → QC → keyword themes → analysis → charts
-        │
-        v
-python -m src.audit          ← prints counts; writes Excel + labelling files
-        │
-        ├─► Excel COUNTIFS  → same NPS as the pipeline
-        └─► You label ~100 comments (codebook only)
+```mermaid
+flowchart TD
+    A["<b>1. Raw survey</b><br/>Qualtrics CSV<br/>2,000 responses"]
+    B["<b>2. Build pipeline</b><br/>python -m src.build<br/>no API / no model required"]
+    C["<b>3. Audit counts</b><br/>python -m src.audit<br/>valid, promoters, detractors, NPS"]
+    D["<b>4a. Excel hand-check</b><br/>COUNTIFS on excel_check_survey.csv<br/>must match NPS +27.4"]
+    E["<b>4b. Blind labels</b><br/>You tag 100 comments<br/>codebook only — no peeking"]
+    F["<b>5. Defended</b><br/>Numbers rebuild without AI<br/>keyword agreement when labeled"]
+
+    A --> B --> C
+    C --> D
+    C --> E
+    D --> F
+    E --> F
+
+    classDef data fill:#D9DEE4,stroke:#9a9a9a,color:#333333
+    classDef step fill:#ffffff,stroke:#1F4E79,stroke-width:1.5px,color:#333333
+    classDef check fill:#ffffff,stroke:#E07A5F,stroke-width:1.5px,color:#333333
+    classDef result fill:#1F4E79,stroke:#1F4E79,color:#ffffff
+    class A data
+    class B,C step
+    class D,E check
+    class F result
 ```
 
 ### What AI did vs what you decide

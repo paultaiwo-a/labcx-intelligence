@@ -65,11 +65,20 @@ All code is in `src/`. `src/build.py` runs every step in order.
 
 ### Auditing the AI work
 
-AI helped draft code and docs. It does not own the findings.
+AI helped draft code and docs. It does not own the findings. How to audit **this** work without AI:
+
+```mermaid
+flowchart TD
+    A["Raw survey"] --> B["python -m src.build<br/>no AI"]
+    B --> C["python -m src.audit"]
+    C --> D["Excel COUNTIFS<br/>NPS +27.4"]
+    C --> E["You label 100 comments<br/>codebook only"]
+    D --> F["Defended without AI"]
+    E --> F
+```
 
 Hand-check NPS: **812** promoters − **363** detractors over **1,640** valid → **+27.4**.  
-Rebuild in Excel from `data/hand_check/excel_check_survey.csv`, or run `python -m src.audit`.  
-Full write-up: **`docs/ai_audit.md`**.
+Full write-up and Excel formulas: **`docs/ai_audit.md`**.
 
 Docs: `docs/codebook.md` (comment themes), `docs/data_dictionary.md` (columns), `docs/ai_audit.md` (no-AI checks). Data notes: `data/raw/qualtrics/README.md`. `site/` holds a demo of the website survey pop-up.
 
