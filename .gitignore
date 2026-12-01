@@ -1,32 +1,14 @@
-# Local build outputs (figures are tracked for the README)
+# Build outputs (charts in results/figures are kept for the README)
 data/processed/*
 !data/processed/.gitkeep
-results/exports/*
-!results/exports/.gitkeep
-*.duckdb
-*.duckdb.wal
-
-# Reference clones / scratch
-.ref-fintech/
 
 # Python
 .venv/
-venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.ipynb_checkpoints/
 
 # OS / IDE
 .DS_Store
 .idea/
 .vscode/
-*.swp
-
-# Env
-.env
-.env.*
-!.env.example

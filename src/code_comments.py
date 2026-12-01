@@ -1,12 +1,10 @@
-"""Keyword-rule baseline coder (no AI)."""
+"""Code open-text comments into themes with keyword rules (see docs/codebook.md)."""
 
 from __future__ import annotations
 
 import re
 
 import pandas as pd
-
-from src.paths import PROCESSED
 
 THEMES = [
     "Product quality and reliability",
@@ -21,7 +19,7 @@ THEMES = [
     "Other",
 ]
 
-# Order matters for the baseline coder: the first theme with a hit wins.
+# Order matters: the first theme with a keyword hit wins.
 RULES: list[tuple[str, list[str]]] = [
     (
         "Service and repair",
@@ -109,23 +107,12 @@ RULES: list[tuple[str, list[str]]] = [
 ]
 
 
-def score_theme(text: str) -> tuple[str, str, bool]:
+def code_theme(text: str) -> str:
     lowered = text.lower()
-    hits: list[tuple[str, str]] = []
     for theme, patterns in RULES:
-        for pat in patterns:
-            m = re.search(pat, lowered, flags=re.IGNORECASE)
-            if m:
-                # recover evidence from original casing where possible
-                start, end = m.span()
-                evidence = text[start:end] if end <= len(text) else m.group(0)
-                hits.append((theme, evidence))
-                break
-    if not hits:
-        return "Other", text[:40], True
-    # first matching theme in codebook priority order
-    theme, evidence = hits[0]
-    return theme, evidence, False
+        if any(re.search(p, lowered) for p in patterns):
+            return theme
+    return "Other"
 
 
 NEGATIVE_CUES = [
@@ -142,7 +129,7 @@ POSITIVE_CUES = [
 _OPENERS = ("overall great.", "happy customer.", "honestly,", "main issue:", "to be honest,")
 
 
-def sentiment_heuristic(text: str) -> str:
+def code_sentiment(text: str) -> str:
     t = text.lower().strip()
     for opener in _OPENERS:
         if t.startswith(opener):
@@ -150,7 +137,7 @@ def sentiment_heuristic(text: str) -> str:
     # "Generally good, but X": the part after "but" is what the comment is about.
     if " but " in t:
         t = t.split(" but ", 1)[1]
-    t = t.replace("otherwise it's fine", "").replace("inconsistent", "inconsistent ")
+    t = t.replace("otherwise it's fine", "")
     neg = sum(cue in t for cue in NEGATIVE_CUES)
     pos = sum(cue in t for cue in POSITIVE_CUES if not (cue == "consistent" and "inconsistent" in t))
     if neg > pos:
@@ -160,46 +147,29 @@ def sentiment_heuristic(text: str) -> str:
     return "neutral"
 
 
-def code_frame(df: pd.DataFrame, text_col: str, id_col: str, source_type: str) -> pd.DataFrame:
-    rows = []
-    for _, row in df.iterrows():
-        text = "" if pd.isna(row[text_col]) else str(row[text_col]).strip()
-        if not text:
-            continue
-        theme, evidence, ambiguous = score_theme(text)
-        rows.append(
-            {
-                "source_id": row[id_col],
-                "source_type": source_type,
-                "text": text,
-                "theme": theme,
-                "sentiment": sentiment_heuristic(text),
-                "ambiguous": ambiguous,
-                "evidence": evidence,
-                "reason": f"Keyword baseline matched theme={theme}",
-                "coder": "baseline_rules_v1",
-                "needs_review": ambiguous,
-            }
-        )
-    return pd.DataFrame(rows)
-
-
-# Open-text questions that get coded, keyed by the source_type used downstream.
-TEXT_SOURCES = {
-    "improve": "improve_comment",  # Q20 What's the main thing we could do better?
-    "nine_ten": "nine_ten_comment",  # Q21 What would make it a 9 or 10?
-    "value": "value_comment",  # Q22 What do you value most about us?
+# Open-text questions that get coded
+QUESTIONS = {
+    "improve_comment": "improve",  # Q20 What's the main thing we could do better?
+    "nine_ten_comment": "improve",  # Q21 What would make it a 9 or 10?
+    "value_comment": "value",  # Q22 What do you value most about us?
 }
 
 
-def main() -> None:
-    survey = pd.read_csv(PROCESSED / "survey_responses_qc.csv")
-    parts = [code_frame(survey, col, "responseid", src) for src, col in TEXT_SOURCES.items()]
-    out = pd.concat(parts, ignore_index=True)
-    path = PROCESSED / "text_codes_baseline.csv"
-    out.to_csv(path, index=False)
-    print(f"Wrote {len(out)} baseline codes -> {path}")
-
-
-if __name__ == "__main__":
-    main()
+def code_comments(survey: pd.DataFrame) -> pd.DataFrame:
+    """One row per non-empty comment, with its theme and sentiment."""
+    rows = []
+    for col, group in QUESTIONS.items():
+        for rid, text in survey[["response_id", col]].dropna().itertuples(index=False):
+            text = str(text).strip()
+            if text:
+                rows.append(
+                    {
+                        "response_id": rid,
+                        "question": col,
+                        "group": group,
+                        "text": text,
+                        "theme": code_theme(text),
+                        "sentiment": code_sentiment(text),
+                    }
+                )
+    return pd.DataFrame(rows)

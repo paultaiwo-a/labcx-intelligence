@@ -2,11 +2,11 @@
 
 Three open-text questions are coded, one primary theme per comment:
 
-| Code | Question |
+| Group | Question |
 | --- | --- |
-| `improve` | Q20 What's the main thing we could do better? |
-| `nine_ten` | Q21 What would make it a 9 or 10? |
-| `value` | Q22 What do you value most about us? |
+| improve | Q20 What's the main thing we could do better? |
+| improve | Q21 What would make it a 9 or 10? |
+| value | Q22 What do you value most about us? |
 
 Themes follow the eight service areas rated in Q12, plus software. Code the issue itself and ignore stock openers such as "Overall great." or "Generally good, but". If none fit, use **Other** and set `ambiguous = true`.
 
@@ -25,8 +25,4 @@ Themes follow the eight service areas rated in Q12, plus software. Code the issu
 
 Sentiment is positive, neutral or negative for the issue described, not the opener.
 
-Prompt version: `prompts/code_comment_v2.txt`. Evidence must be an exact substring of the source text.
-
-#### Human check
-
-`data/golden/golden_set.csv` holds a stratified sample of coded comments (up to 6 per question and theme). Fill in `human_theme` and `human_sentiment` using this codebook without looking at the model's codes, then rerun the build. The evaluation step reports Cohen's kappa against these labels once at least 20 are filled in (bar: 0.70). Labels already entered are kept when the sample is rebuilt.
+Rules live in `src/code_comments.py`. The first theme whose keywords match wins.

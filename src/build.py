@@ -1,46 +1,41 @@
-"""One-command rebuild: ingest → quality → code text → SQL marts → drivers → charts."""
+"""Run the whole analysis: python -m src.build"""
 
 from __future__ import annotations
 
+from src import analysis, charts
+from src.code_comments import code_comments
+from src.ingest_qualtrics import load_survey
+from src.paths import PROCESSED
+from src.quality_flags import add_quality_flags
 
-def build() -> int:
-    from src.baseline_rules import main as baseline
-    from src.bias_check import main as bias
-    from src.build_golden_set import main as golden
-    from src.code_comments_llm import main as code_llm
-    from src.evaluate import main as evaluate
-    from src.ingest_qualtrics import main as ingest_survey
-    from src.insights import run_insights
-    from src.models import main as models
-    from src.quality_flags import main as quality
-    from src.run_sql import main as run_sql
 
-    print("1/7 ingest Qualtrics export")
-    ingest_survey()
+def build() -> None:
+    survey = add_quality_flags(load_survey())
+    valid = survey[~survey["exclude"]]
+    comments = code_comments(valid)
 
-    print("2/7 quality flags + non-response check")
-    quality()
-    bias()
+    kpis = analysis.headline_kpis(valid)
+    areas = analysis.area_satisfaction(valid)
+    drivers = analysis.key_drivers(valid)
+    themes = analysis.comment_themes(comments)
 
-    print("3/7 code open text (baseline + model)")
-    baseline()
-    code_llm()
+    survey.to_csv(PROCESSED / "survey.csv", index=False)
+    comments.to_csv(PROCESSED / "comments.csv", index=False)
+    kpis.to_csv(PROCESSED / "kpis.csv", header=["value"])
+    areas.to_csv(PROCESSED / "area_satisfaction.csv")
+    drivers.to_csv(PROCESSED / "key_drivers.csv")
+    themes.to_csv(PROCESSED / "comment_themes.csv")
 
-    print("4/7 golden set + evaluate")
-    golden()
-    evaluate()
+    charts.nps_distribution(valid, kpis)
+    charts.area_satisfaction(areas)
+    charts.key_drivers(drivers, n=len(valid))
+    charts.comment_themes(themes, comments["group"].value_counts())
 
-    print("5/7 DuckDB marts")
-    run_sql()
-
-    print("6/7 key driver model")
-    models()
-
-    print("7/7 charts")
-    run_insights()
-    print("done")
-    return 0
+    flags = survey[["partial", "speeder", "failed_attention_check", "straight_line"]].sum()
+    print(f"{len(survey)} responses, {len(valid)} valid. Flags: {flags.to_dict()}")
+    print(kpis.round(3).to_string())
+    print(f"Tables in {PROCESSED}, charts in {charts.FIGURES}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(build())
+    build()
