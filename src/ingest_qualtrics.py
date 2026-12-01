@@ -61,6 +61,46 @@ AREA_SLUGS = {
 ATTENTION_COLUMN = "q12_9"  # "For quality control, please select Satisfied"
 
 
+# Numeric-code exports: decode only scales whose direction is verified against
+# the 0-10 recommend score (each rises or falls steadily with it) and, for the
+# Q12 grid, the attention check item whose correct answer is code 4 = Satisfied.
+_SAT5 = ["Extremely dissatisfied", "Somewhat dissatisfied", "Neither satisfied nor dissatisfied",
+         "Somewhat satisfied", "Extremely satisfied"]
+_GRID = ["Very dissatisfied", "Dissatisfied", "Neither satisfied nor dissatisfied", "Satisfied",
+         "Very satisfied", "Not applicable"]
+VERIFIED_CODES = {
+    "q9": _SAT5,
+    "q19": _SAT5,
+    "q10": list(LIKELY_MAP),
+    "q11": ["Definitely not", "Probably not", "Might or might not", "Probably yes", "Definitely yes"],
+    "q16": list(CES_MAP),
+    **{f"q12_{i}": _GRID for i in range(1, 10)},
+}
+# Unordered or ambiguous questions cannot be decoded from codes alone.
+UNDECODED = ["q1", "q2", "q3", "q4", "q5", "q6", "q13", "q14", "q15", "q17", "q18", "q23"]
+
+
+def is_numeric_export(df: pd.DataFrame) -> bool:
+    q9 = df.get("q9")
+    return q9 is not None and q9.dropna().astype(str).str.fullmatch(r"\d+(\.0)?").mean() > 0.9
+
+
+def decode_numeric_export(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    for col, labels in VERIFIED_CODES.items():
+        if col in out:
+            codes = pd.to_numeric(out[col], errors="coerce")
+            out[col] = codes.map(lambda c: labels[int(c) - 1] if pd.notna(c) and 1 <= c <= len(labels) else pd.NA)
+    for col in UNDECODED:
+        if col in out:
+            out[col] = pd.NA
+    print(
+        "Numeric-code export: decoded verified rating scales; left blank "
+        f"{', '.join(c.upper() for c in UNDECODED)}. Export with 'Use choice text' to include them."
+    )
+    return out
+
+
 def _snake(name: str) -> str:
     return (
         name.strip()
@@ -187,6 +227,8 @@ def check_labels(tidy: pd.DataFrame) -> None:
 
 def main() -> None:
     responses, dictionary = load_qualtrics_export()
+    if is_numeric_export(responses):
+        responses = decode_numeric_export(responses)
     tidy = tidy_responses(responses)
     check_labels(tidy)
 

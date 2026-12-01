@@ -15,7 +15,7 @@ pip install -r requirements.txt
 
 Put the Qualtrics export at `data/raw/qualtrics/labcx_qualtrics_export.csv`.
 
-Export from Qualtrics with **Data & Analysis > Export & Import > Export data > CSV**, and choose **Use choice text**. The pipeline stops with a clear error if the file holds numeric codes instead of answer text.
+Export from Qualtrics with **Data & Analysis > Export & Import > Export data > CSV**. **Use choice text** is preferred. A numeric-values export also works: rating scales are decoded, and category questions (organization, role, region, channel, topic, resolution, website blockers) are left blank, so the charts that need them are skipped.
 
 #### Run
 

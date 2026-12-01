@@ -25,6 +25,34 @@ def _finish(fig: plt.Figure, name: str) -> Path:
     return save_fig(fig, name)
 
 
+def chart_nps_distribution() -> Path | None:
+    survey = _read("fact_survey_response.csv")
+    kpis = _read("mart_cx_kpis.csv")
+    if survey.empty or kpis.empty:
+        return None
+    valid = survey[~survey["exclude_from_metrics"].astype(bool)]
+    counts = valid["nps"].value_counts().reindex(range(0, 11), fill_value=0)
+    shares = counts / counts.sum() * 100
+    k = kpis.iloc[0]
+
+    apply_style()
+    fig, ax = plt.subplots(figsize=(7.5, 4))
+    colors = [CORAL if v <= 6 else LIGHT if v <= 8 else NAVY for v in shares.index]
+    shares.plot.bar(ax=ax, color=colors, width=0.75, rot=0)
+    ax.bar_label(ax.containers[0], fmt="%.0f%%", padding=2, fontsize=8.5)
+    ax.set_ylim(0, shares.max() * 1.18)
+    ax.set_title(
+        f"Likelihood to recommend: NPS {k['nps']:+.0f} "
+        f"({k['promoter_share']:.0%} promoters, {k['detractor_share']:.0%} detractors)"
+    )
+    ax.set_xlabel("Score (0 = not at all likely, 10 = extremely likely)")
+    ax.set_ylabel(f"% of valid responses (n={int(k['n']):,})")
+    ax.grid(axis="x", visible=False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (CORAL, LIGHT, NAVY)]
+    ax.legend(handles, ["Detractors (0-6)", "Passives (7-8)", "Promoters (9-10)"], frameon=False, loc="upper left")
+    return _finish(fig, "nps_distribution.png")
+
+
 def chart_nps_by_org() -> Path | None:
     kpis = _read("mart_cx_kpis.csv")
     seg = _read("mart_survey_by_segment.csv")
@@ -187,6 +215,7 @@ def export_tables() -> None:
 
 def run_insights() -> None:
     paths = [
+        chart_nps_distribution(),
         chart_nps_by_org(),
         chart_area_satisfaction(),
         chart_key_drivers(),
