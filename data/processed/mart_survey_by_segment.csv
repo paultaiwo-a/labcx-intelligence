@@ -1,0 +1,36 @@
+org_type,channel_used,n,avg_csat,csat_pct,nps,avg_ces
+Pharmaceutical,Phone,4,3.25,0.25,-25.0,2.0
+Other,Phone,6,2.1666666666666665,0.16666666666666666,-66.66666666666666,3.0
+Academic research,Sales representative,6,2.0,0.16666666666666666,-50.0,2.8333333333333335
+"Applied or industrial (food, environmental, chemical)",Phone,2,3.5,0.5,-100.0,5.0
+Biotechnology,Phone,2,3.5,0.5,0.0,2.0
+Clinical or diagnostic lab,Field service visit,4,2.5,0.25,-50.0,3.5
+Biotechnology,Sales representative,4,3.0,0.5,-25.0,1.75
+Academic research,Phone,3,2.3333333333333335,0.3333333333333333,-33.33333333333333,1.3333333333333333
+Other,Sales representative,3,3.3333333333333335,0.6666666666666666,-66.66666666666666,2.3333333333333335
+Pharmaceutical,Sales representative,1,4.0,1.0,100.0,1.0
+Clinical or diagnostic lab,Email,4,4.25,0.75,0.0,3.0
+Clinical or diagnostic lab,Live chat,5,3.0,0.2,0.0,2.8
+Clinical or diagnostic lab,Website,2,3.0,0.5,50.0,3.0
+Academic research,Live chat,4,1.75,0.0,-75.0,3.0
+Academic research,Email,2,2.5,0.0,0.0,2.5
+Academic research,Website,3,1.6666666666666667,0.0,0.0,4.333333333333333
+Biotechnology,Field service visit,6,2.8333333333333335,0.3333333333333333,-50.0,3.6666666666666665
+Other,Field service visit,5,3.2,0.4,20.0,2.2
+Clinical or diagnostic lab,Phone,2,3.0,0.5,0.0,1.0
+"Applied or industrial (food, environmental, chemical)",Field service visit,6,3.8333333333333335,0.6666666666666666,-50.0,3.1666666666666665
+Pharmaceutical,Field service visit,3,5.0,1.0,-66.66666666666666,2.6666666666666665
+Clinical or diagnostic lab,Sales representative,3,3.0,0.3333333333333333,-66.66666666666666,4.0
+Academic research,Field service visit,4,3.0,0.5,-50.0,3.25
+Biotechnology,Website,7,2.5714285714285716,0.2857142857142857,-42.857142857142854,3.0
+Biotechnology,Email,6,3.0,0.3333333333333333,-83.33333333333334,3.0
+Other,Website,9,2.3333333333333335,0.2222222222222222,11.11111111111111,2.6666666666666665
+Pharmaceutical,Website,5,2.8,0.2,-80.0,2.8
+Pharmaceutical,Live chat,6,2.6666666666666665,0.3333333333333333,-33.33333333333333,3.1666666666666665
+Biotechnology,Live chat,4,2.5,0.25,50.0,3.5
+Other,Email,5,2.4,0.2,-19.999999999999996,3.4
+Other,Live chat,5,4.0,0.6,-80.0,3.8
+Pharmaceutical,Email,9,2.3333333333333335,0.2222222222222222,-33.333333333333336,2.888888888888889
+"Applied or industrial (food, environmental, chemical)",Website,4,3.25,0.5,-25.0,2.75
+"Applied or industrial (food, environmental, chemical)",Live chat,3,2.6666666666666665,0.3333333333333333,33.33333333333333,2.6666666666666665
+"Applied or industrial (food, environmental, chemical)",Email,2,4.5,1.0,-50.0,4.5
