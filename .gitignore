@@ -1,9 +1,16 @@
 # Build outputs (charts in results/figures are kept for the README)
 data/processed/*
 !data/processed/.gitkeep
+results/exports/
+*.duckdb
+*.duckdb.wal
+
+# Local scratch / reference clones
+.ref-fintech/
 
 # Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -12,3 +19,5 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+.env
+.env.*
