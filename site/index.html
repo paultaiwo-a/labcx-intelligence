@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vireo Lab Supply</title>
+  <style>
+    :root {
+      --ink: #1c2a1f;
+      --muted: #5c6b5f;
+      --paper: #f3f6f2;
+      --accent: #2f6f4e;
+      --accent-dark: #1f4d36;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, #dce8df 0%, transparent 40%),
+        linear-gradient(160deg, #eef3ec, #f7f4ee 55%, #e7eee8);
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.25rem 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 1.35rem; letter-spacing: 0.04em; font-weight: 700; }
+    main { padding: 8vh 8vw 20vh; max-width: 70rem; }
+    h1 { font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1.05; margin: 0 0 1rem; max-width: 12ch; }
+    p.lead { font-size: 1.15rem; color: var(--muted); max-width: 36rem; }
+    .popup {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; width: min(22rem, calc(100vw - 2rem));
+      background: white; border: 1px solid #c9d5cc; box-shadow: 0 18px 40px rgba(28,42,31,.18);
+      padding: 1.1rem 1.2rem 1.2rem; display: none; z-index: 20;
+    }
+    .popup.show { display: block; animation: rise .35s ease; }
+    @keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .popup h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+    .popup p { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; }
+    .actions { display: flex; gap: .6rem; }
+    button, a.cta {
+      appearance: none; border: 0; cursor: pointer; text-decoration: none;
+      padding: .65rem .9rem; font: inherit; font-size: .95rem;
+    }
+    a.cta { background: var(--accent); color: white; }
+    a.cta:hover { background: var(--accent-dark); }
+    button.ghost { background: transparent; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Vireo Lab Supply</div>
+    <div>Support · Catalog · Training</div>
+  </header>
+  <main>
+    <h1>Instruments, consumables, and answers for the lab.</h1>
+    <p class="lead">Browse the catalog, open a support case, or reorder the supplies your bench already trusts.</p>
+  </main>
+
+  <div class="popup" id="voc-popup" role="dialog" aria-labelledby="voc-title">
+    <h2 id="voc-title">Got 2 minutes?</h2>
+    <p>Help us improve Vireo Lab Supply. Short website feedback survey — NPS, satisfaction, and what we should fix.</p>
+    <div class="actions">
+      <a class="cta" id="voc-link" href="#" target="_blank" rel="noopener">Take the survey</a>
+      <button class="ghost" id="voc-close" type="button">No thanks</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Replace with your Qualtrics anonymous link.
+      var SURVEY_BASE = "https://www.qualtrics.com";
+      var SAMPLE_RATE = 0.25;
+      var DELAY_MS = 20000;
+      var KEY = "vireo_voc_seen";
+
+      function accountId() {
+        var n = Math.floor(Math.random() * 400);
+        return "A" + String(n).padStart(4, "0");
+      }
+
+      function showPopup() {
+        if (sessionStorage.getItem(KEY)) return;
+        if (Math.random() > SAMPLE_RATE) {
+          sessionStorage.setItem(KEY, "sampled_out");
+          return;
+        }
+        var id = accountId();
+        var url = SURVEY_BASE + "?account_id=" + encodeURIComponent(id) + "&page=home&source=popup";
+        document.getElementById("voc-link").href = url;
+        document.getElementById("voc-popup").classList.add("show");
+        sessionStorage.setItem(KEY, "shown");
+      }
+
+      document.getElementById("voc-close").addEventListener("click", function () {
+        document.getElementById("voc-popup").classList.remove("show");
+      });
+
+      setTimeout(showPopup, DELAY_MS);
+    })();
+  </script>
+</body>
+</html>
