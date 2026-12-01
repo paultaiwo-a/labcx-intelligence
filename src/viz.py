@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.transforms import offset_copy
 
 from src.paths import FIGURES
 
@@ -13,9 +14,11 @@ MUTED = "#6b7280"
 GRID = "#e8ecf0"
 ACCENT = "#1170aa"
 HIGHLIGHT = "#fc7d0b"
-NEUTRAL = "#a3acb9"
+NEUTRAL = "#c8ced6"
+GOOD = "#2a9d5c"
+TILE_BG = "#f4f6f8"
 
-SOURCE_NOTE = "Source: Vireo Lab Supply demo — Qualtrics export + simulated tickets/CRM"
+SOURCE_NOTE = "Source: Vireo Lab Supply demo. Qualtrics survey export + simulated support tickets and CRM."
 
 
 def apply_style() -> None:
@@ -35,7 +38,7 @@ def apply_style() -> None:
             "axes.spines.bottom": True,
             "font.size": 11,
             "axes.titlesize": 13,
-            "axes.titleweight": "semibold",
+            "axes.titleweight": "bold",
             "axes.labelsize": 11,
             "figure.dpi": 120,
         }
@@ -58,9 +61,11 @@ def polish_axes(ax: plt.Axes, *, grid: str = "y") -> None:
 
 
 def add_header(fig: plt.Figure, title: str, subtitle: str | None = None) -> None:
-    fig.text(0.01, 0.98, title, fontsize=14, fontweight="semibold", color=INK, va="top")
+    """Title states the finding; subtitle says what the numbers mean in plain words."""
+    fig.text(0.01, 0.98, title, fontsize=15, fontweight="bold", color=INK, va="top")
     if subtitle:
-        fig.text(0.01, 0.935, subtitle, fontsize=10, color=MUTED, va="top")
+        below_title = offset_copy(fig.transFigure, fig=fig, y=-24, units="points")
+        fig.text(0.01, 0.98, subtitle, fontsize=10.5, color=MUTED, va="top", linespacing=1.4, transform=below_title)
 
 
 def save_fig(fig: plt.Figure, name: str) -> Path:
