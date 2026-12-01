@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from src.paths import EXPORTS, PROCESSED
-from src.viz import BLUE, GREY, add_source, apply_style, save_fig
+from src.viz import CORAL, LIGHT, NAVY, add_source, apply_style, save_fig, seq_colors
 
 MIN_N = 30  # response-time bands with fewer rated tickets than this are dropped
 BAND_ORDER = ["<1h", "1-4h", "4-24h", "24h+"]
@@ -34,7 +34,8 @@ def chart_survey_vs_tickets() -> Path | None:
 
     apply_style()
     fig, ax = plt.subplots(figsize=(5.5, 3.8))
-    s.plot.bar(ax=ax, color=BLUE, width=0.55, rot=0)
+    colors = [CORAL if label.startswith("Survey") else NAVY for label in s.index]
+    s.plot.bar(ax=ax, color=colors, width=0.55, rot=0)
     ax.bar_label(ax.containers[0], fmt="%.0f%%", padding=3)
     ax.set_title("Low CSAT (1 or 2 out of 5): survey vs tickets")
     ax.set_ylabel("% of responses")
@@ -60,7 +61,7 @@ def chart_low_csat_by_response_time() -> Path | None:
 
     apply_style()
     fig, ax = plt.subplots(figsize=(5.5, 3.8))
-    s.plot.bar(ax=ax, color=BLUE, width=0.55, rot=0)
+    s.plot.bar(ax=ax, color=seq_colors(range(len(s))), width=0.55, rot=0)
     ax.bar_label(ax.containers[0], fmt="%.1f%%", padding=3)
     ax.set_title("Low CSAT rate by first response time")
     ax.set_ylabel("% of rated tickets with CSAT 1-2")
@@ -89,9 +90,9 @@ def chart_rating_coverage() -> Path | None:
 
     apply_style()
     fig, ax = plt.subplots(figsize=(6.5, 3.8))
-    plot_df.plot.barh(ax=ax, stacked=True, color=[BLUE, GREY], width=0.65)
-    for container in ax.containers:
-        ax.bar_label(container, fmt="%.0f%%", label_type="center", fontsize=9)
+    plot_df.plot.barh(ax=ax, stacked=True, color=[NAVY, LIGHT], width=0.65)
+    for container, text_color in zip(ax.containers, ["white", "#333333"]):
+        ax.bar_label(container, fmt="%.0f%%", label_type="center", fontsize=9, color=text_color)
     ax.set_title("Share of support tickets with a CSAT rating, by channel")
     ax.set_xlabel("% of tickets")
     ax.set_ylabel("")
@@ -121,7 +122,7 @@ def chart_theme_volume() -> Path | None:
 
     apply_style()
     fig, ax = plt.subplots(figsize=(6.5, 3.8))
-    s.plot.barh(ax=ax, color=BLUE, width=0.7)
+    s.plot.barh(ax=ax, color=seq_colors(s), width=0.7)
     ax.bar_label(ax.containers[0], padding=3)
     ax.set_title("Open-text themes, coded")
     ax.set_xlabel(f"Number of mentions (n={s.sum()}; {n_other} coded as Other not shown)")

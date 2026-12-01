@@ -8,8 +8,13 @@ import matplotlib.pyplot as plt
 
 from src.paths import FIGURES
 
-BLUE = "tab:blue"
-GREY = "lightgrey"
+# Palette: navy base, coral for the number that needs attention,
+# light grey for "missing" or background parts, Blues for ordered values.
+NAVY = "#1F4E79"
+CORAL = "#E07A5F"
+LIGHT = "#D9DEE4"
+TEXT = "#333333"
+SEQ_CMAP = "Blues"
 
 SOURCE_NOTE = "Source: Qualtrics survey export, simulated support tickets and CRM (Vireo Lab Supply demo)"
 
@@ -25,11 +30,27 @@ def apply_style() -> None:
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.grid": True,
-            "grid.color": "#e5e5e5",
+            "grid.color": "#ebebeb",
+            "text.color": TEXT,
+            "axes.labelcolor": TEXT,
+            "axes.titlecolor": TEXT,
+            "axes.edgecolor": "#9a9a9a",
+            "xtick.color": TEXT,
+            "ytick.color": TEXT,
             "grid.linewidth": 0.8,
             "axes.axisbelow": True,
         }
     )
+
+
+def seq_colors(values, lo: float = 0.45, hi: float = 0.9) -> list:
+    """Shades from SEQ_CMAP: larger values get darker colours."""
+    values = list(values)
+    vmin, vmax = min(values), max(values)
+    cmap = plt.get_cmap(SEQ_CMAP)
+    if vmax == vmin:
+        return [cmap(hi)] * len(values)
+    return [cmap(lo + (v - vmin) / (vmax - vmin) * (hi - lo)) for v in values]
 
 
 def add_source(fig: plt.Figure) -> None:
