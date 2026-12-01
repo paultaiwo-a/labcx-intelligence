@@ -35,15 +35,6 @@ flowchart TD
 | First-pass keyword lists | Theme meanings (`docs/codebook.md`) |
 | Suggested wording | Which findings ship |
 
-### Mistakes caught here
-
-| What showed up | What checking found | Fix |
-| --- | --- | --- |
-| Theme kappa from auto “human” labels | Circular: graded against the same rule family | Dropped; blind labels are pending |
-| Blank ResponseId breaking joins | Export left IDs empty; joins failed silently | Row fallback IDs + uniqueness checks |
-| Decoding every survey code | Category codes (org, role…) not verifiable from data | Only decode scales proven vs recommend score |
-| Treating AI wording as findings | Findings must match recomputed tables | README numbers tied to `analysis.py` outputs |
-
 ### Reproduce without AI
 
 **1. Pipeline counts** (`python -m src.audit`)
