@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from src import analysis, charts
+from src.audit import main as run_audit
 from src.code_comments import code_comments
 from src.ingest_qualtrics import load_survey
 from src.paths import PROCESSED
@@ -35,6 +36,9 @@ def build() -> None:
     print(f"{len(survey)} responses, {len(valid)} valid. Flags: {flags.to_dict()}")
     print(kpis.round(3).to_string())
     print(f"Tables in {PROCESSED}, charts in {charts.FIGURES}")
+
+    print("Audit hand-check (no AI)")
+    run_audit()
 
 
 if __name__ == "__main__":

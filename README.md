@@ -41,6 +41,7 @@ flowchart TD
     G["<b>5. Analysis</b><br/>NPS, satisfaction by area,<br/>key drivers, comment themes<br/><i>analysis.py</i>"]
     H["<b>6. Charts</b><br/>4 charts<br/><i>charts.py</i>"]
     I["<b>7. Results</b><br/>NPS +27, key drivers,<br/>what to fix first<br/><i>README</i>"]
+    J["<b>8. Audit (no AI)</b><br/>Excel COUNTIFS + blind labels<br/><i>audit.py</i>"]
 
     A --> B --> C --> D
     D --> E
@@ -48,6 +49,7 @@ flowchart TD
     E --> G
     F --> G
     G --> H --> I
+    I --> J
 
     classDef data fill:#D9DEE4,stroke:#9a9a9a,color:#333333
     classDef step fill:#ffffff,stroke:#1F4E79,stroke-width:1.5px,color:#333333
@@ -55,13 +57,21 @@ flowchart TD
     classDef check fill:#ffffff,stroke:#E07A5F,stroke-width:1.5px,color:#333333
     class A,D data
     class B,E,F,G,H step
-    class C check
+    class C,J check
     class I result
 ```
 
 All code is in `src/`. `src/build.py` runs every step in order.
 
-Docs: `docs/codebook.md` (comment themes), `docs/data_dictionary.md` (columns). Data notes: `data/raw/qualtrics/README.md`. `site/` holds a demo of the website survey pop-up.
+### Auditing the AI work
+
+AI helped draft code and docs. It does not own the findings.
+
+Hand-check NPS: **812** promoters − **363** detractors over **1,640** valid → **+27.4**.  
+Rebuild in Excel from `data/hand_check/excel_check_survey.csv`, or run `python -m src.audit`.  
+Full write-up: **`docs/ai_audit.md`**.
+
+Docs: `docs/codebook.md` (comment themes), `docs/data_dictionary.md` (columns), `docs/ai_audit.md` (no-AI checks). Data notes: `data/raw/qualtrics/README.md`. `site/` holds a demo of the website survey pop-up.
 
 ### How to run
 
@@ -71,5 +81,6 @@ cd labcx-intelligence
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.build
+python -m src.audit
 pytest -q
 ```
