@@ -1,18 +1,23 @@
+# Local build outputs (figures are tracked for the README)
+data/processed/*
+!data/processed/.gitkeep
+results/exports/*
+!results/exports/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# Reference clones / scratch
+.ref-fintech/
+
 # Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.eggs/
-dist/
-build/
 .venv/
 venv/
-.env/
-.env
-.python-version
-
-# Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
 # OS / IDE
@@ -21,17 +26,7 @@ venv/
 .vscode/
 *.swp
 
-# Local secrets and caches
+# Env
+.env
 .env.*
 !.env.example
-.cache/
-*.duckdb
-*.duckdb.wal
-
-# Large local-only artifacts (committed samples stay under data/)
-tmp/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-htmlcov/
-.coverage

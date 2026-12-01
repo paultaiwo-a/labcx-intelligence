@@ -50,9 +50,8 @@ def survey_mix_vs_crm(survey: pd.DataFrame, accounts: pd.DataFrame) -> pd.DataFr
     mix = mix.rename(columns={"index": "org_type"})
     if "org_type" not in mix.columns:
         mix = mix.rename(columns={mix.columns[0]: "org_type"})
-    mix["weight_raw"] = mix["crm_share"] / mix["survey_share"].replace(0, pd.NA)
-    weights = mix["weight_raw"].clip(upper=5)
-    mix["raked_weight"] = weights.fillna(1.0).astype(float)
+    mix["weight_raw"] = mix["crm_share"] / mix["survey_share"].replace(0, float("nan"))
+    mix["raked_weight"] = mix["weight_raw"].clip(upper=5).fillna(1.0).astype(float)
     return mix
 
 

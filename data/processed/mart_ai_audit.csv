@@ -1,9 +1,0 @@
-coder,theme,n,needs_review_rate,ambiguous_rate
-llm_v1,Product or software defect,57,0.0,0.0
-llm_v1,Response time,70,0.0,0.0
-llm_v1,Website and information,80,0.0,0.0
-llm_v1,Ordering and delivery,67,0.0,0.0
-llm_v1,Other,201,1.0,1.0
-llm_v1,Technical expertise,71,0.0,0.0
-llm_v1,"Account, access and billing",80,0.0,0.0
-llm_v1,Communication,75,0.0,0.0
