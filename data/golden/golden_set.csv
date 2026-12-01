@@ -1,151 +1,157 @@
 source_id,source_type,text,human_theme,human_sentiment
-T02171,ticket,Invoice charged wrong contract rate,"Account, access and billing",negative
-T03803,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T03491,ticket,Refund for cancelled order not processed,Communication,negative
-T01055,ticket,Invoice charged wrong contract rate,"Account, access and billing",negative
-T01023,ticket,Invoice charged wrong contract rate,"Account, access and billing",negative
-T03975,ticket,Cannot reset portal password,"Account, access and billing",negative
-T01173,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T03987,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T01744,ticket,Cannot reset portal password,"Account, access and billing",negative
-T01450,ticket,Cannot reset portal password,"Account, access and billing",negative
-T02157,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T02700,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T00752,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T03211,ticket,Refund for cancelled order not processed,"Account, access and billing",negative
-T03143,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T01498,ticket,Invoice charged wrong contract rate,"Account, access and billing",negative
-T00544,ticket,Permissions missing for lab manager role,"Account, access and billing",neutral
-T03414,ticket,Invoice charged wrong contract rate,"Account, access and billing",negative
-T03991,ticket,Tone of reply felt dismissive,Communication,neutral
-T03301,ticket,Conflicting information from two agents,Product or software defect,neutral
-T01330,ticket,Unclear status updates from support,Communication,negative
-T01764,ticket,Never received promised callback,Communication,neutral
-T02761,ticket,Conflicting information from two agents,Communication,neutral
-T01720,ticket,Tone of reply felt dismissive,Communication,neutral
-T01539,ticket,Never received promised callback,Communication,neutral
-T01068,ticket,Unclear status updates from support,Communication,negative
-T00291,ticket,Never received promised callback,Communication,neutral
-T00839,ticket,Tone of reply felt dismissive,Response time,neutral
-T01146,ticket,Never received promised callback,Communication,neutral
-T01344,ticket,Tone of reply felt dismissive,Communication,neutral
-T00999,ticket,Unclear status updates from support,Communication,negative
-T03150,ticket,Never received promised callback,Communication,neutral
-T02858,ticket,Never received promised callback,"Account, access and billing",neutral
-T03544,ticket,Never received promised callback,Communication,neutral
-T00567,ticket,Conflicting information from two agents,Communication,neutral
-T03497,ticket,Never received promised callback,Communication,neutral
-T01563,ticket,Backorder on critical consumables,Ordering and delivery,neutral
-T01003,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T03265,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T01138,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T02647,ticket,Backorder on critical consumables,"Account, access and billing",neutral
-T03597,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T03918,ticket,Wrong item delivered against PO,Ordering and delivery,negative
-T03283,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T00211,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T02424,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T01553,ticket,Wrong item delivered against PO,Product or software defect,negative
-T03749,ticket,Wrong item delivered against PO,Ordering and delivery,negative
-T00598,ticket,Wrong item delivered against PO,Ordering and delivery,negative
-T03539,ticket,Wrong item delivered against PO,Ordering and delivery,negative
-T02545,ticket,Quote took too long to approve,Ordering and delivery,neutral
-T01674,ticket,Backorder on critical consumables,Ordering and delivery,neutral
-T02020,ticket,Shipment arrived incomplete,Ordering and delivery,neutral
-T01272,ticket,Backorder on critical consumables,Ordering and delivery,neutral
-T00279,ticket,Broken feature in ordering portal,Product or software defect,negative
-T00183,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T01746,ticket,Broken feature in ordering portal,Product or software defect,negative
-T00976,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T02882,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T03596,ticket,Instrument firmware bug after latest update,Product or software defect,neutral
-T02339,ticket,Error code 500 on login to analytics app,Technical expertise,neutral
-T03317,ticket,Broken feature in ordering portal,Product or software defect,negative
-T00174,ticket,Instrument firmware bug after latest update,Product or software defect,neutral
-T02140,ticket,Broken feature in ordering portal,Product or software defect,negative
-T00014,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T03221,ticket,Broken feature in ordering portal,Product or software defect,negative
-T03952,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T01461,ticket,Error code 500 on login to analytics app,Product or software defect,neutral
-T02185,ticket,Instrument firmware bug after latest update,Product or software defect,neutral
-T02592,ticket,Software crashes when exporting assay results,Product or software defect,neutral
-T01426,ticket,Broken feature in ordering portal,Product or software defect,negative
-T00599,ticket,Broken feature in ordering portal,Product or software defect,negative
-T02722,ticket,Resolution took longer than promised SLA,Response time,neutral
-T01474,ticket,No update for 48 hours on urgent issue,Response time,neutral
-T00486,ticket,Slow follow-up after initial acknowledgment,Response time,negative
-T01575,ticket,No update for 48 hours on urgent issue,Response time,neutral
-T00393,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T00471,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T03493,ticket,No update for 48 hours on urgent issue,Response time,neutral
-T01756,ticket,Resolution took longer than promised SLA,Response time,neutral
-T02586,ticket,Slow follow-up after initial acknowledgment,Response time,negative
-T00538,ticket,Resolution took longer than promised SLA,Response time,neutral
-T00270,ticket,Slow follow-up after initial acknowledgment,Response time,negative
-T00156,ticket,Waiting three days for a reply on open ticket,Ordering and delivery,neutral
-T01360,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T02515,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T02270,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T02304,ticket,Waiting three days for a reply on open ticket,Response time,neutral
-T02351,ticket,Resolution took longer than promised SLA,Ordering and delivery,neutral
-T03927,ticket,No update for 48 hours on urgent issue,Response time,neutral
-T01728,ticket,Answer did not fix instrument calibration error,Ordering and delivery,negative
-T03361,ticket,Had to escalate twice for correct solution,Technical expertise,neutral
-T00351,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T03007,ticket,Wrong troubleshooting steps provided,Technical expertise,negative
-T03654,ticket,Wrong troubleshooting steps provided,Technical expertise,negative
-T03837,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T02168,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T03084,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T00463,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T03321,ticket,Had to escalate twice for correct solution,Technical expertise,neutral
-T01413,ticket,Wrong troubleshooting steps provided,Technical expertise,negative
-T02330,ticket,Answer did not fix instrument calibration error,Technical expertise,negative
-T00721,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T02561,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T02230,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T02989,ticket,Had to escalate twice for correct solution,Response time,neutral
-T01255,ticket,Had to escalate twice for correct solution,Technical expertise,neutral
-T00240,ticket,Agent unfamiliar with software workflow,Technical expertise,neutral
-T01178,ticket,Search results do not match catalog items,Website and information,negative
-T00251,ticket,Website navigation confusing for reorders,Website and information,neutral
-T00829,ticket,Spec sheet PDF link is broken,Website and information,negative
-T00776,ticket,Spec sheet PDF link is broken,Ordering and delivery,negative
-T00985,ticket,Search results do not match catalog items,Website and information,negative
-T02682,ticket,Search results do not match catalog items,Website and information,negative
-T01226,ticket,Search results do not match catalog items,Website and information,negative
-T01491,ticket,Website navigation confusing for reorders,Website and information,neutral
-T03400,ticket,Website navigation confusing for reorders,Website and information,neutral
-T03804,ticket,Cannot find product documentation online,Website and information,negative
-T03331,ticket,Website navigation confusing for reorders,Website and information,neutral
-T00869,ticket,Cannot find product documentation online,Website and information,negative
-T01598,ticket,Website navigation confusing for reorders,Website and information,neutral
-T01613,ticket,Search results do not match catalog items,Website and information,negative
-T01044,ticket,Website navigation confusing for reorders,Website and information,neutral
-T03867,ticket,Cannot find product documentation online,Website and information,negative
-T00501,ticket,Cannot find product documentation online,Website and information,negative
-T03936,ticket,Cannot find product documentation online,Website and information,negative
-R_0JSRBLwYG2oVK4e,survey,"Facilisis molestie. Felis, placerat a lectus vel! Temporibus! Porta porttitor nullam felis leo venenatis.",Other,neutral
-R_4SL2haw3zi7rm3c,survey,Praesent molestie quis. Enim dolorem risus praesent! Morbi blandit consequat eleifend ultrices malesuada.,Other,neutral
-R_blWaT5gANTfZIQ6,survey,Sodales sapien malesuada! Montes? Ante euismod aliquam magnis dui vulputate.,Other,neutral
-R_cuxZUJU02Z2TRYi,survey,Pede placerat! Tincidunt porta. Nullam lorem nonummy facilisi et mattis non.,Other,neutral
-R_a5wSz1We9A2dlga,survey,Integer ante vitae magna scelerisque elit accusamus etiam. Sodales nullam? Mi turpis.,Other,neutral
-R_3VHfNPx63chKqmq,survey,Lorem a imperdiet. Tortor? Nonummy tellus nonummy elit rutrum. Volutpat suspendisse eu.,Other,neutral
-R_3HL4ajSfwoVY6ea,survey,"Quis odio non ipsum at odio donec dictumst. Vulputate urna vivamus! Platea, nullam consequat.",Other,neutral
-R_9AyLyditk8mVZjg,survey,Diam dictumst suscipit ab pede urna proin platea nonummy faucibus.,Other,neutral
-R_cYZ5pp5ULpnszsO,survey,"Montes interdum culpa vitae dui porttitor, viverra euismod, pellentesque. Maecenas ridiculus aenean mattis egestas eros.",Other,neutral
-R_0riUELYB2FHCE74,survey,"Dictumst porttitor, euismod. Dolorem, bibendum augue ut. Maecenas lorem molestie turpis suspendisse risus.",Other,neutral
-R_1RBau117rdXutN4,survey,Ligula tortor ut placerat accumsan auctor leo arcu pede ridiculus. Nonummy. Sollicitudin dui.,Other,neutral
-R_8unClVsoGIOZdX0,survey,"Malesuada, orci maecenas? Dolor. Wisi! Leo a? Ultrices maecenas blandit posuere phasellus mauris.",Other,neutral
-R_0C9F50dlsH9UiuW,survey,"Vestibulum, potenti maecenas aliquam. Dapibus lectus at aenean in, elementum neque id.",Other,neutral
-R_eA4tBKKhpnajUF0,survey,Tellus primis. Nulla sollicitudin fringilla sollicitudin non elit fringilla montes convallis felis.,Other,neutral
-R_bflvTanduV5UuIC,survey,Diam tempus eu. Justo potenti. Enim eros viverra morbi temporibus nonummy tempor? Sit mi nunc.,Other,neutral
-R_9oVqfm6HLpWvWRM,survey,Cursus eu! Arcu. Massa malesuada culpa potenti. Luctus lorem bibendum ultricies proin sollicitudin.,Other,neutral
-R_8qA8ulh13X5IJWC,survey,"Sodales suscipit nibh velit lectus malesuada felis curabitur egestas tincidunt. Ligula, atque nullam vitae erat.",Other,neutral
-R_daiqSNCfFmz746W,survey,Fringilla consequat dolor. Egestas lectus purus rhoncus egestas ut? Tincidunt fermentum. Id commodo.,Other,neutral
-R_eJArzlzOe1tEpTg,survey,Nibh? Volutpat convallis proin turpis imperdiet culpa justo wisi! Suscipit. Laoreet orci egestas enim.,Other,neutral
-R_70UYxonxLoGaDmx,survey,Better customer service.,Other,neutral
-R_1ACgSeLZ0AZE6NM,survey,Consequat sagittis metus ligula faucibus ridiculus nonummy? Est magna diam amet porttitor lacus.,Other,neutral
-R_3lAJrzHrPdXl9ki,survey,Blandit lectus per. Orci venenatis. Wisi ac atque. Bibendum egestas.,Other,neutral
-R_6fnik0NSFZ5OzEq,survey,Erat dapibus convallis neque phasellus morbi lectus tempor nullam pede.,Other,neutral
-R_3I3iEqB9sbojyFU,survey,Ligula ullamcorper facilisis metus imperdiet eleifend eu ab euismod posuere? Commodo id bibendum est! Mauris.,Other,neutral
+row_00580,improve,A batch of columns gave inconsistent retention times. Otherwise it's fine.,,
+row_01081,value,Happy customer. My account rep keeps me informed without me having to ask.,,
+row_00646,value,"Got an answer the same day, which kept our project on track. Keep it up.",,
+row_00249,improve,Main issue: the suggested fix didn't work and the problem came back the next week.,,
+row_01385,nine_ten,Had to escalate twice before reaching someone who understood the instrument. This needs to improve.,,
+row_01326,nine_ten,Main issue: nobody followed up after the visit to confirm the fix worked.,,
+row_01635,value,Good value for the quality we get.,,
+row_01113,value,The application scientist really knew our method and fixed it fast.,,
+row_01289,value,Quick response every time I've contacted support.,,
+row_00216,nine_ten,Main issue: took over a week to get an answer about a failed calibration. Please fix this.,,
+row_00920,value,"Very consistent consumables, batch after batch. Keep it up.",,
+row_01746,value,Support solved a tricky integration issue in one call. Keep it up.,,
+row_01598,nine_ten,"Generally good, but i was never told my order was split into two shipments.",,
+row_00613,improve,"Honestly, we've had two detector failures in six months.",,
+row_01585,improve,Vials from the last order had cracked caps. Please fix this.,,
+row_00081,nine_ten,"Generally good, but response times have gotten slower this year. We had to chase three times. Otherwise it's fine.",,
+row_00268,value,"Happy customer. Got an answer the same day, which kept our project on track. Keep it up.",,
+row_00294,improve,Main issue: the software crashes when exporting large result files.,,
+row_01102,nine_ten,Main issue: vials from the last order had cracked caps.,,
+row_01673,nine_ten,"Honestly, had to escalate twice before reaching someone who understood the instrument.",,
+row_01926,value,Reordering online is fast and easy. Keep it up.,,
+row_00844,value,Quick response every time I've contacted support. Keep it up.,,
+row_00171,value,The application scientist really knew our method and fixed it fast. Keep it up.,,
+row_01749,improve,Support read from a script and didn't understand our application. Please fix this.,,
+row_00957,improve,"Honestly, the first person I spoke to couldn't answer a basic method question. Otherwise it's fine.",,
+row_01448,value,"Overall great. Got an answer the same day, which kept our project on track.",,
+row_00457,nine_ten,Different reps gave me different answers about the same order. Please fix this.,,
+row_01847,improve,Main issue: support took far too long to get back to me and our run was delayed.,,
+row_00034,value,Overall great. Instruments are reliable and the data quality is excellent.,,
+row_01669,value,The application scientist really knew our method and fixed it fast.,,
+row_00300,improve,A batch of columns gave inconsistent retention times. Please fix this.,,
+row_01128,improve,Vials from the last order had cracked caps.,,
+row_00817,nine_ten,Main issue: too expensive compared with other suppliers for the same consumables.,,
+row_00667,value,"Got an answer the same day, which kept our project on track. Keep it up.",,
+row_01508,value,Support solved a tricky integration issue in one call. Keep it up.,,
+row_00605,value,"Very consistent consumables, batch after batch. Thank you.",,
+row_01993,improve,"Honestly, the first person I spoke to couldn't answer a basic method question. This needs to improve.",,
+row_00354,value,"Very consistent consumables, batch after batch.",,
+row_01485,nine_ten,Main issue: a batch of columns gave inconsistent retention times. Otherwise it's fine.,,
+row_00068,improve,Shipment arrived damaged and the replacement was slow. Please fix this.,,
+row_00716,improve,Quote took too long to come back from sales.,,
+row_01172,improve,"Honestly, the software crashes when exporting large result files. Please fix this.",,
+row_01871,nine_ten,Main issue: the suggested fix didn't work and the problem came back the next week. This needs to improve.,,
+row_00107,value,Happy customer. Instruments are reliable and the data quality is excellent.,,
+row_01882,value,"Very consistent consumables, batch after batch.",,
+row_01571,value,The website makes it easy to find the right part. Keep it up.,,
+row_01150,nine_ten,"Generally good, but the first person I spoke to couldn't answer a basic method question. Otherwise it's fine.",,
+row_00196,improve,The first person I spoke to couldn't answer a basic method question. Please fix this.,,
+row_00426,value,Support solved a tricky integration issue in one call. Keep it up.,,
+row_01085,improve,Main issue: the first person I spoke to couldn't answer a basic method question. This needs to improve.,,
+row_00737,nine_ten,Main issue: a batch of columns gave inconsistent retention times.,,
+row_00915,improve,Support took far too long to get back to me and our run was delayed. This needs to improve.,,
+row_00783,improve,Product pages don't show stock or lead time. Please fix this.,,
+row_00705,improve,Items were backordered with no estimated date. Otherwise it's fine.,,
+row_00186,nine_ten,"Honestly, the first person I spoke to couldn't answer a basic method question.",,
+row_00088,nine_ten,Vials from the last order had cracked caps.,,
+row_01155,nine_ten,"Honestly, prices went up again with no explanation. Please fix this.",,
+row_01108,nine_ten,"Honestly, too expensive compared with other suppliers for the same consumables.",,
+row_00892,nine_ten,The engineer replaced the wrong part and had to come back. Please fix this.,,
+row_00572,improve,Main issue: vials from the last order had cracked caps. Please fix this.,,
+row_00796,value,Good value for the quality we get. Keep it up.,,
+row_00637,improve,Firmware update broke our method files.,,
+row_00722,improve,Too expensive compared with other suppliers for the same consumables.,,
+row_00226,nine_ten,"Generally good, but items were backordered with no estimated date. This needs to improve.",,
+row_01805,nine_ten,"Generally good, but we've had two detector failures in six months. Please fix this.",,
+row_00146,improve,Main issue: wrong catalog number shipped and the return took weeks. Please fix this.,,
+row_00828,nine_ten,Support took far too long to get back to me and our run was delayed. Please fix this.,,
+row_00985,value,Good value for the quality we get.,,
+row_01431,improve,I was never told my order was split into two shipments.,,
+row_01311,improve,Hard to find the right consumable for our instrument on the website.,,
+row_01683,value,Happy customer. Clear updates at every step of the service case. Keep it up.,,
+row_00161,nine_ten,Main issue: the engineer replaced the wrong part and had to come back.,,
+row_01968,nine_ten,Too expensive compared with other suppliers for the same consumables.,,
+row_01528,improve,The documentation links on the site were broken.,,
+row_01353,nine_ten,"Generally good, but quote took too long to come back from sales.",,
+row_01208,nine_ten,"Honestly, the software crashes when exporting large result files.",,
+row_01111,nine_ten,"Honestly, the suggested fix didn't work and the problem came back the next week.",,
+row_00954,nine_ten,"Honestly, i was never told my order was split into two shipments.",,
+row_00246,nine_ten,Main issue: response times have gotten slower this year. We had to chase three times.,,
+row_01697,improve,Main issue: shipment arrived damaged and the replacement was slow. Please fix this.,,
+row_01997,nine_ten,We've had two detector failures in six months. Please fix this.,,
+row_01332,nine_ten,"Generally good, but nobody responded to my ticket until I called and escalated it. Otherwise it's fine.",,
+row_00363,nine_ten,"Honestly, waited 10 days for a reply on a simple question. Otherwise it's fine.",,
+row_00279,value,Reordering online is fast and easy.,,
+row_00820,nine_ten,"Honestly, support took far too long to get back to me and our run was delayed. This needs to improve.",,
+row_00212,improve,"Honestly, emails were vague and didn't say what would happen next. Otherwise it's fine.",,
+row_00289,nine_ten,"Generally good, but order arrived 7 days late and we had to reschedule experiments.",,
+row_01004,nine_ten,"Honestly, firmware update broke our method files.",,
+row_01626,nine_ten,"Honestly, firmware update broke our method files.",,
+row_01212,value,Happy customer. Clear updates at every step of the service case. Keep it up.,,
+row_00553,nine_ten,"Generally good, but order arrived 3 days late and we had to reschedule experiments. Otherwise it's fine.",,
+row_00329,improve,"Honestly, took over a week to get an answer about a failed calibration. Otherwise it's fine.",,
+row_01249,value,Reordering online is fast and easy. Thank you.,,
+row_00560,improve,Main issue: nobody followed up after the visit to confirm the fix worked.,,
+row_01135,nine_ten,Main issue: contract pricing isn't applied when I order online. Please fix this.,,
+row_00151,improve,"Honestly, the software crashes when exporting large result files. Please fix this.",,
+row_00480,nine_ten,"Generally good, but too expensive compared with other suppliers for the same consumables. Please fix this.",,
+row_00983,nine_ten,"Generally good, but the engineer replaced the wrong part and had to come back.",,
+row_00961,value,Happy customer. Good value for the quality we get.,,
+row_00845,improve,Support took far too long to get back to me and our run was delayed. Otherwise it's fine.,,
+row_00351,value,Happy customer. Good value for the quality we get. Keep it up.,,
+row_00714,value,Application notes on the site are genuinely useful. Thank you.,,
+row_00769,value,Orders always arrive on time and complete.,,
+row_01322,improve,Search results show discontinued products first. This needs to improve.,,
+row_01034,value,Overall great. Clear updates at every step of the service case. Thank you.,,
+row_01129,nine_ten,Main issue: the documentation links on the site were broken. Otherwise it's fine.,,
+row_00761,improve,"Honestly, support took far too long to get back to me and our run was delayed. Otherwise it's fine.",,
+row_00037,improve,The engineer replaced the wrong part and had to come back. Please fix this.,,
+row_00888,nine_ten,Main issue: firmware update broke our method files.,,
+row_00938,improve,No updates on my case for days. I had to keep asking for status. This needs to improve.,,
+row_01218,value,Overall great. The website makes it easy to find the right part.,,
+row_00332,improve,The engineer replaced the wrong part and had to come back.,,
+row_01271,improve,Response times have gotten slower this year. We had to chase three times. Please fix this.,,
+row_01270,nine_ten,Firmware update broke our method files.,,
+row_01177,value,Good value for the quality we get.,,
+row_01663,nine_ten,Main issue: the software crashes when exporting large result files. Please fix this.,,
+row_00344,nine_ten,Nobody followed up after the visit to confirm the fix worked.,,
+row_01892,improve,"Honestly, the engineer replaced the wrong part and had to come back.",,
+row_00785,nine_ten,"Generally good, but search results show discontinued products first.",,
+row_00334,improve,Different reps gave me different answers about the same order.,,
+row_01676,nine_ten,Main issue: product pages don't show stock or lead time.,,
+row_00315,improve,Main issue: the software crashes when exporting large result files. This needs to improve.,,
+row_01738,improve,Took over a week to get an answer about a failed calibration.,,
+row_01570,value,The website makes it easy to find the right part. Keep it up.,,
+row_01851,value,Orders always arrive on time and complete.,,
+row_00804,value,My account rep keeps me informed without me having to ask.,,
+row_01899,improve,"Honestly, firmware update broke our method files.",,
+row_01726,value,Reordering online is fast and easy. Keep it up.,,
+row_00123,improve,Different reps gave me different answers about the same order.,,
+row_00673,nine_ten,"Honestly, different reps gave me different answers about the same order. Otherwise it's fine.",,
+row_01047,nine_ten,Main issue: no updates on my case for days. I had to keep asking for status. Please fix this.,,
+row_01698,improve,Emails were vague and didn't say what would happen next. Please fix this.,,
+row_01061,improve,Contract pricing isn't applied when I order online.,,
+row_00028,nine_ten,"Honestly, couldn't find the certificate of analysis online. This needs to improve.",,
+row_00067,value,The website makes it easy to find the right part.,,
+row_00694,value,My account rep keeps me informed without me having to ask. Thank you.,,
+row_00879,improve,Contract pricing isn't applied when I order online. Otherwise it's fine.,,
+row_00462,nine_ten,Product pages don't show stock or lead time.,,
+row_00147,value,Overall great. Clear updates at every step of the service case. Keep it up.,,
+row_01496,improve,Main issue: too expensive compared with other suppliers for the same consumables. Please fix this.,,
+row_01199,value,Clear updates at every step of the service case.,,
+row_00721,improve,Prices went up again with no explanation. Please fix this.,,
+row_01772,value,Overall great. Clear updates at every step of the service case.,,
+row_00114,nine_ten,The documentation links on the site were broken.,,
+row_00822,improve,"Honestly, too expensive compared with other suppliers for the same consumables. This needs to improve.",,
+row_00285,improve,Response times have gotten slower this year. We had to chase three times. Please fix this.,,
+row_01080,nine_ten,Different reps gave me different answers about the same order. This needs to improve.,,
+row_01821,value,Overall great. My account rep keeps me informed without me having to ask.,,
+row_00608,value,The website makes it easy to find the right part.,,
+row_01325,value,Overall great. My account rep keeps me informed without me having to ask. Thank you.,,
+row_01143,improve,"Honestly, emails were vague and didn't say what would happen next. Otherwise it's fine.",,
+row_01921,nine_ten,Emails were vague and didn't say what would happen next.,,
+row_00874,value,My account rep keeps me informed without me having to ask. Keep it up.,,
+row_00935,nine_ten,"Honestly, no updates on my case for days. I had to keep asking for status. Please fix this.",,
+row_00692,improve,Hard to find the right consumable for our instrument on the website.,,
+row_00851,improve,Product pages don't show stock or lead time.,,
