@@ -34,13 +34,15 @@ Python and SQL (DuckDB) only. Visualizations are Python (Plotly / Streamlit).
 ## How to run
 
 ```bash
-python3 -m pip install -r requirements.txt
-make all          # or: python3 run_pipeline.py
-make test
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run_pipeline.py   # or: make all
+pytest tests/ -q
 streamlit run src/dashboard.py
 ```
 
-Figures are also written to `dashboard/figures/` for the README and findings memo.
+Interactive figures are written to `dashboard/figures/*.html`.
 
 ## Repo map
 
