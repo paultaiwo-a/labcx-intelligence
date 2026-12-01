@@ -65,7 +65,3 @@ Must match **+27.4**.
 **4. Blind comment labels** — `data/hand_check/comments_to_label.csv`  
 Fill `human_theme` from `docs/codebook.md` only. Do not look at coded themes first.  
 Re-run `python -m src.audit` for agreement. Until you label: **pending**.
-
-### Interview line
-
-“I treat AI like a junior analyst. The pipeline runs with no AI. I rebuild NPS in Excel — 812 promoters, 363 detractors, 1,640 valid → +27.4. Themes follow a written codebook; I label a sample myself. AI helped write code; it doesn’t own the numbers.”
