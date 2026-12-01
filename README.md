@@ -30,14 +30,36 @@ From **2,000** survey responses, **1,640** used after quality checks.
 
 ### How it works
 
-```text
-src/ingest_qualtrics.py   load the export, decode rating scales
-src/quality_flags.py      partial, speeder, attention check, straight-lining
-src/code_comments.py      keyword themes and sentiment for comments
-src/analysis.py           NPS, satisfaction by area, key drivers, theme shares
-src/charts.py             the four charts above
-src/build.py              runs everything
+```mermaid
+flowchart TD
+    A["<b>1. Customer survey</b><br/>Qualtrics export<br/>2,000 responses"]
+    B["<b>2. Load and decode</b><br/>Rating scales turned into scores<br/><i>ingest_qualtrics.py</i>"]
+    C["<b>3. Quality checks</b><br/>Remove 120 unfinished, 100 too fast,<br/>140 failed attention check<br/><i>quality_flags.py</i>"]
+    D["<b>1,640 valid responses</b>"]
+    E["<b>4a. Ratings</b><br/>Recommend score (0-10),<br/>satisfaction with 8 service areas"]
+    F["<b>4b. Comments</b><br/>959 comments tagged with a theme<br/>and positive / negative<br/><i>code_comments.py</i>"]
+    G["<b>5. Analysis</b><br/>NPS, satisfaction by area,<br/>key drivers, comment themes<br/><i>analysis.py</i>"]
+    H["<b>6. Charts</b><br/>4 charts<br/><i>charts.py</i>"]
+    I["<b>7. Results</b><br/>NPS +27, key drivers,<br/>what to fix first<br/><i>README</i>"]
+
+    A --> B --> C --> D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+    G --> H --> I
+
+    classDef data fill:#D9DEE4,stroke:#9a9a9a,color:#333333
+    classDef step fill:#ffffff,stroke:#1F4E79,stroke-width:1.5px,color:#333333
+    classDef result fill:#1F4E79,stroke:#1F4E79,color:#ffffff
+    classDef check fill:#ffffff,stroke:#E07A5F,stroke-width:1.5px,color:#333333
+    class A,D data
+    class B,E,F,G,H step
+    class C check
+    class I result
 ```
+
+All code is in `src/`. `src/build.py` runs every step in order.
 
 Docs: `docs/codebook.md` (comment themes), `docs/data_dictionary.md` (columns). Data notes: `data/raw/qualtrics/README.md`. `site/` holds a demo of the website survey pop-up.
 
