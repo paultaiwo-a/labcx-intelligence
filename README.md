@@ -8,42 +8,23 @@ The question is what is driving dissatisfaction, how good the survey data is, an
 
 ### Results
 
-![LabCX at a glance](results/figures/at_a_glance.png)
+From **201** Qualtrics responses (150 used after quality checks) and **4,000** support tickets.
 
-**In one sentence:** customers who answer the survey are much less happy than support ticket scores suggest, almost half of tickets never get rated, and no single topic explains the problem.
+**1. Survey customers are far less satisfied than ticket scores suggest.** 45% of survey responses give CSAT 1 or 2 out of 5, against 8% on rated tickets. Survey NPS is -29.
 
-| # | What we found | What it means | Suggested action |
-| --- | --- | --- | --- |
-| 1 | Survey NPS is **-29**; **45%** of survey answers are unhappy (1 or 2 out of 5) | Customers feel much worse than the **8%** unhappy rate on support tickets suggests | Treat ticket CSAT as an optimistic view; track survey NPS as the main health score |
-| 2 | **44%** of support tickets are never rated | Ticket satisfaction only hears from about half of customers | Raise rating rates (follow-up reminder, one-click rating) before relying on ticket CSAT |
-| 3 | Replies after 1 hour: **9.8%** unhappy vs **7.9%** under 1 hour | Small gap, not yet proven (could be chance) | Keep monitoring; do not use it alone to justify staffing changes |
-| 4 | Topics are spread evenly (11% to 16% each); website and billing lead | There is no single fix; several areas need attention | Start with website content and account/billing, the two most mentioned |
-| 5 | AI topic tags agree with human coders at **0.91** (bar 0.70) | The automatic coding is reliable enough to use | Keep the golden-set check in CI so drift is caught |
+![Survey vs tickets](results/figures/survey_vs_tickets.png)
 
-Base: **201** survey responses (**150** used in scores after quality checks) and **4,000** support tickets.
-
-#### 1. Almost half of tickets never get a rating
+**2. 44% of tickets have no CSAT rating.** Coverage is similar across channels (field is lowest at 51%), so ticket CSAT only reflects the customers who chose to answer.
 
 ![Rating coverage by channel](results/figures/rating_coverage_by_channel.png)
 
-#### 2. Slower first replies: slightly more unhappy customers
+**3. Slower first response, slightly more low CSAT.** 9.8% for 1-4h vs 7.9% under 1h. The difference is not statistically significant (two-proportion test, p = 0.22), so treat it as a signal to watch. The 4-24h band (4 tickets) is left out.
 
 ![Low CSAT by response time](results/figures/low_csat_by_response_time.png)
 
-#### 3. What customers talk about
+**4. No single theme dominates.** Website/information and account/billing are joint top at 80 mentions each; every theme sits between 11% and 16% of coded mentions. Theme coding agrees with the human golden set at kappa 0.91 (target 0.70).
 
 ![Theme volume](results/figures/theme_volume.png)
-
-<details>
-<summary>Glossary: what the terms mean</summary>
-
-- **NPS (Net Promoter Score):** % of customers who would recommend us (9 or 10 out of 10) minus % who would not (0 to 6). Ranges from -100 to +100; below 0 means more critics than fans.
-- **CSAT:** satisfaction score from 1 to 5. "Unhappy" means a score of 1 or 2.
-- **Rating rate:** share of tickets where the customer left a score at all.
-- **Agreement (Cohen's kappa):** how often the AI picks the same topic as a human, adjusted for lucky guesses. 1.00 is perfect; 0.70 or more is the usual bar for "trustworthy".
-- **p-value:** chance of seeing a gap this big if there were really no difference. Below 0.05 is the usual bar for "real".
-
-</details>
 
 Exports after build: `results/exports/`. DuckDB file is local: `data/processed/labcx.duckdb`.
 
