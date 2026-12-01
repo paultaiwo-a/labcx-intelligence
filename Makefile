@@ -23,6 +23,7 @@ bias:
 code:
 	$(PYTHON) -m src.baseline_rules
 	$(PYTHON) -m src.code_comments_llm
+	$(PYTHON) -m src.build_golden_set
 	$(PYTHON) -m src.evaluate
 
 sql:
